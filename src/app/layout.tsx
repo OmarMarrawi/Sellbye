@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { Providers } from "./providers";
+import { ServiceWorkerRegistration } from "@/components/marketplace/service-worker-registration";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -19,7 +20,20 @@ export const metadata: Metadata = {
   description:
     "Sellbye is the global classifieds marketplace: post ads, browse thousands of listings across the world's cities, chat with sellers in realtime. A Kleinanzeigen-style app built for global use.",
   keywords: ["classifieds", "marketplace", "sellbye", "kleinanzeigen", "buy", "sell", "global"],
-  icons: { icon: "/logo.svg" },
+  manifest: "/manifest.webmanifest",
+  applicationName: "Sellbye",
+  appleWebApp: {
+    capable: true,
+    title: "Sellbye",
+    statusBarStyle: "default",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/icon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
 };
 
 export const viewport: Viewport = {
@@ -39,6 +53,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
       >
         <Providers>{children}</Providers>
+        <ServiceWorkerRegistration />
         <Toaster position="top-center" richColors />
       </body>
     </html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sellbye — Offline</title>
+<link rel="icon" href="/icons/icon-32.png" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(135deg, #0b5cc9, #1176f2);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+  }
+  .card { max-width: 420px; }
+  .mark {
+    width: 88px; height: 88px; border-radius: 24px;
+    background: #fff; color: #0f6bdf;
+    display: grid; place-items: center;
+    font-size: 48px; font-weight: 900;
+    margin: 0 auto 28px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.25);
+  }
+  h1 { font-size: 24px; font-weight: 800; margin-bottom: 12px; letter-spacing: -.02em; }
+  p  { font-size: 15px; line-height: 1.6; opacity: .85; }
+  .brand { margin-top: 32px; font-weight: 800; letter-spacing: -.02em; }
+  .brand b { color: #ffd23f; }
+  button {
+    margin-top: 28px; padding: 12px 28px; border: 0; border-radius: 12px;
+    background: #fff; color: #0f6bdf; font-size: 15px; font-weight: 700;
+    cursor: pointer;
+  }
+  button:active { transform: scale(.98); }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="mark">S</div>
+    <h1 id="title">You're offline</h1>
+    <p id="text">Sellbye needs an internet connection. Check your network and try again.</p>
+    <button onclick="location.reload()" id="retry">Try again</button>
+    <div class="brand">Sell<b>bye</b></div>
+  </div>
+  <script>
+    var i18n = {
+      en: ["You're offline", "Sellbye needs an internet connection. Check your network and try again.", "Try again"],
+      de: ["Du bist offline", "Sellbye braucht eine Internetverbindung. Prüfe dein Netzwerk und versuche es erneut.", "Erneut versuchen"],
+      ar: ["أنت غير متصل", "يحتاج Sellbye إلى اتصال بالإنترنت. تحقق من شبكتك وحاول مرة أخرى.", "حاول مرة أخرى"],
+      es: ["Sin conexión", "Sellbye necesita conexión a Internet. Comprueba tu red e inténtalo de nuevo.", "Reintentar"],
+      fr: ["Vous êtes hors ligne", "Sellbye nécessite une connexion Internet. Vérifiez votre réseau et réessayez.", "Réessayer"],
+      tr: ["Çevrimdışısınız", "Sellbye bir internet bağlantısına ihtiyaç duyuyor. Ağınızı kontrol edin ve tekrar deneyin.", "Tekrar dene"]
+    };
+    var lang = (navigator.language || "en").slice(0, 2);
+    var t = i18n[lang] || i18n.en;
+    document.getElementById("title").textContent = t[0];
+    document.getElementById("text").textContent = t[1];
+    document.getElementById("retry").textContent = t[2];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  </script>
+</body>
+</html>
