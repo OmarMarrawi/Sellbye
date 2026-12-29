@@ -108,7 +108,7 @@ bun run test
 BASE_URL=http://127.0.0.1:3000 bun run smoke
 ```
 
-Android tests live in the sibling project `../android/` (43 JVM unit/integration tests, 3 Compose UI tests):
+Android tests live in the sibling project `../android/` (50 JVM unit/integration tests, 3 Compose UI tests):
 
 ```bash
 cd ../android

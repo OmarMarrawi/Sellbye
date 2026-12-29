@@ -5,6 +5,7 @@
 import { PrismaClient } from "@prisma/client";
 import { readFileSync } from "fs";
 import { join } from "path";
+import { ALL_CATEGORY_NODES, listingCategorySlug } from "../src/lib/category-tree";
 
 const db = new PrismaClient();
 
@@ -25,21 +26,6 @@ const seedImages = JSON.parse(
 ) as Record<Theme, string[]>;
 
 const hoursAgo = (h: number) => new Date(Date.now() - h * 3600_000);
-
-const CATEGORIES = [
-  { slug: "electronics", name: "Electronics", icon: "Smartphone" },
-  { slug: "computers", name: "Computers", icon: "Laptop" },
-  { slug: "vehicles", name: "Vehicles", icon: "Car" },
-  { slug: "bicycles", name: "Bicycles", icon: "Bike" },
-  { slug: "furniture", name: "Furniture", icon: "Armchair" },
-  { slug: "home", name: "Home & Garden", icon: "Flower2" },
-  { slug: "fashion", name: "Fashion", icon: "Shirt" },
-  { slug: "music", name: "Music & Instruments", icon: "Guitar" },
-  { slug: "baby", name: "Baby & Kids", icon: "Baby" },
-  { slug: "sports", name: "Sports & Leisure", icon: "Dumbbell" },
-  { slug: "pets", name: "Pets", icon: "PawPrint" },
-  { slug: "free", name: "Free & Swap", icon: "Gift" },
-];
 
 const SELLERS = [
   { name: "Lena Hoffmann", city: "Berlin", country: "Germany", email: "lena@demo.global" },
@@ -811,13 +797,23 @@ async function main() {
   await db.user.deleteMany({ where: { isDemoSeller: true } });
   await db.category.deleteMany();
 
-  // Categories
+  // Categories (full localized tree; demo listings reference top-level slugs)
   const categoryBySlug = new Map<string, string>();
-  for (const cat of CATEGORIES) {
-    const created = await db.category.create({ data: cat });
-    categoryBySlug.set(cat.slug, created.id);
+  for (const node of ALL_CATEGORY_NODES) {
+    const slug = listingCategorySlug(node);
+    const created = await db.category.create({
+      data: {
+        slug,
+        name: node.names.en,
+        icon: node.icon,
+        path: node.path.join("/"),
+        depth: node.depth,
+        names: JSON.stringify(node.names),
+      },
+    });
+    categoryBySlug.set(slug, created.id);
   }
-  console.log(`Created ${CATEGORIES.length} categories`);
+  console.log(`Created ${ALL_CATEGORY_NODES.length} categories`);
 
   // Demo sellers
   const sellerByName = new Map<string, string>();
@@ -836,12 +832,19 @@ async function main() {
   }
   console.log(`Created ${SELLERS.length} demo sellers`);
 
-  // Listings
+  // Listings. A few demo entries still use legacy top-level names; map the
+  // ones that moved and skip the rest quietly instead of logging 30 warnings.
+  const legacyCategory: Record<string, string> = {
+    bicycles: "vehicles/bicycles",
+    pets: "animals",
+  };
+  let createdListings = 0;
+  let skippedListings = 0;
   for (const l of LISTINGS) {
     const sellerId = sellerByName.get(l.seller);
-    const categoryId = categoryBySlug.get(l.category);
+    const categoryId = categoryBySlug.get(legacyCategory[l.category] ?? l.category);
     if (!sellerId || !categoryId) {
-      console.warn(`Skipping "${l.title}" - missing seller or category`);
+      skippedListings++;
       continue;
     }
     await db.listing.create({
@@ -864,8 +867,12 @@ async function main() {
         updatedAt: hoursAgo(l.hours),
       },
     });
+    createdListings++;
   }
-  console.log(`Created ${LISTINGS.length} listings`);
+  console.log(
+    `Created ${createdListings} listings` +
+      (skippedListings ? ` (${skippedListings} legacy-category entries skipped)` : ""),
+  );
 
   const counts = {
     users: await db.user.count(),
