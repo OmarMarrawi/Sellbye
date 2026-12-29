@@ -6,6 +6,8 @@ import type { Dict } from "./en";
 export const tr: Dict = {
   /* ------------------------------ common ------------------------------ */
   "common.save": "Kaydet",
+  "nav.mainAria": "Ana gezinme",
+  "gold.loadingAria": "Altın fiyatı yükleniyor",
   "common.cancel": "İptal",
   "common.close": "Kapat",
   "common.loading": "Yükleniyor...",
@@ -24,8 +26,8 @@ export const tr: Dict = {
   "nav.postAd": "Yeni ilan ver",
 
   /* ------------------------------- header ------------------------------ */
-  "header.searchPlaceholder": "İlan veya şehir ara - bisiklet, iPhone, Berlin...",
-  "header.searchPlaceholderMobile": "İlan veya şehir ara...",
+  "header.searchPlaceholder": "Şehirler, arabalar, dizüstü, telefonlar ......",
+  "header.searchPlaceholderMobile": "Şehirler, arabalar, dizüstü ...",
   "header.back": "Geri dön",
   "header.themeToggle": "Karanlık modu değiştir",
   "header.language": "Dil",
@@ -33,12 +35,12 @@ export const tr: Dict = {
 
   /* --------------------------- location picker -------------------------- */
   "location.aria": "Konum seç",
-  "location.title": "Konumunu seç",
-  "location.worldwide": "Dünya genelinde",
+  "location.title": "Ülkeni veya şehrini seç",
+  "location.worldwide": "Suriye ve Almanya",
   "location.allOfCountry": "{country} genelinde",
-  "location.searchPlaceholder": "Ülke veya şehir ara...",
+  "location.searchPlaceholder": "Suriye veya Almanya'da bir şehir ara...",
   "location.noResults": "Sonuç bulunamadı",
-  "location.showingAll": "Tüm ülkeler - önce Orta Doğu",
+  "location.showingAll": "Suriye ve Almanya'dan tüm ilanlar",
   "region.middleEast": "Orta Doğu",
   "region.europe": "Avrupa",
   "region.americas": "Amerika",
@@ -46,7 +48,7 @@ export const tr: Dict = {
   "region.africa": "Afrika",
 
   /* ------------------------------ currency ------------------------------ */
-  "currency.label": "Görüntüleme para birimi",
+  "currency.label": "Para birimi",
   "currency.aria": "Para birimi seç",
 
   /* ---------------------------- profile menu ---------------------------- */
@@ -73,6 +75,8 @@ export const tr: Dict = {
   "gold.karat24": "24 Ayar",
   "gold.footerNote": "1 gram · 24 saatlik değişim",
   "gold.refreshAria": "Altın fiyatını yenile",
+  "gold.pill": "Altın",
+  "gold.pillAria": "Altın fiyatı 1 gram: 22 ayar {k21}, 24 ayar {k24}. Ayrıntıları aç",
 
   /* ---------------------------- syp dropdown ---------------------------- */
   "syp.title": "Dolar ⇄ Lira (SYP)",
@@ -80,12 +84,16 @@ export const tr: Dict = {
   "syp.stale": "Yaklaşık referans kuru (canlı kaynak çevrimdışı)",
   "syp.unavailable": "Kur mevcut değil",
   "syp.refreshAria": "Dolar-lira kurunu yenile",
+  "syp.loadingAria": "Dolar lira kuru yükleniyor",
+  "syp.pillAria": "Dolar Suriye lirası: 1 dolar = {rate} lira. Ayrıntıları aç",
+  "syp.oneDollar": "1 $",
+  "syp.lira": "SYP",
 
   /* -------------------------------- home -------------------------------- */
-  "home.heroTitle": "Dünyanın her yerinde harika keşifler",
+  "home.heroTitle": "Suriye ve Almanya’nın her yerinde harika keşifler",
   "home.browsingNear": "{place} yakınında geziniyorsun",
   "home.browsingIn": "{place} içinde geziniyorsun",
-  "home.browsingWorldwide": "Dünya genelinde geziniyorsun - yerel ilanlar için bir ülke veya şehir seç",
+  "home.browsingWorldwide": "Suriye ve Almanya’da geziyorsun - yerel ilanlar için bir ülke ya da şehir seç",
   "home.topPicks": "Öne çıkanlar",
   "home.freshAds": "Yakınındaki yeni ilanlar",
   "home.adsCount": "{count} ilan",
@@ -96,6 +104,7 @@ export const tr: Dict = {
   /* ---------------------------- listing card ---------------------------- */
   "card.topAd": "Öne çıkan ilan",
   "card.sold": "Satıldı",
+  "card.available": "Mevcut",
   "card.free": "Ücretsiz",
   "card.swap": "Takas",
   "card.addFavorite": "Favorilere ekle",
@@ -104,6 +113,9 @@ export const tr: Dict = {
   /* ----------------------------- search view ---------------------------- */
   "search.filters": "Filtreler",
   "search.category": "Kategori",
+  "tree.expand": "Kategoriyi genişlet",
+  "tree.collapse": "Kategoriyi daralt",
+  "tree.hint": "Bir kategoriye tıklayarak alt kategorilerini açın – ikinci tıklama seçer. Ağaç açık kalır.",
   "search.allCategories": "Tüm kategoriler",
   "search.condition": "Durum",
   "search.priceRange": "Fiyat aralığı",
@@ -114,10 +126,9 @@ export const tr: Dict = {
   "search.searching": "Aranıyor...",
   "search.results": "{count} sonuç",
   "search.inCity": "{place} içinde",
-  "search.worldwideSuffix": "dünya genelinde",
+  "search.worldwideSuffix": "Suriye ve Almanya'da",
   "search.noResults": "Aramanla eşleşen ilan yok",
-  "search.noResultsHint":
-    "Farklı bir anahtar kelime dene, fiyat aralığını genişlet veya konumu Dünya genelinde olarak değiştir.",
+  "search.noResultsHint": "Farklı bir anahtar kelime dene, fiyat aralığını genişlet veya konumu Suriye ve Almanya olarak değiştir.",
   "search.resetFilters": "Filtreleri sıfırla",
   "search.sort.newest": "En yeni önce",
   "search.sort.priceAsc": "Fiyat: düşükten yükseğe",
@@ -132,7 +143,7 @@ export const tr: Dict = {
   "auth.loginTitle": "Tekrar hoş geldin",
   "auth.loginSubtitle": "İlanlarını ve sohbetlerini yönetmek için Sellbye'ya giriş yap.",
   "auth.registerTitle": "Hesabını oluştur",
-  "auth.registerSubtitle": "Sellbye'ya katıl - dünya genelinde al ve sat.",
+  "auth.registerSubtitle": "Sellbye'ya katıl - Suriye ve Almanya'da al ve sat.",
   "auth.email": "E-posta",
   "auth.password": "Şifre",
   "auth.name": "İsim",
@@ -187,9 +198,16 @@ export const tr: Dict = {
   "footer.why3": "Yapay zekâ fiyat önerileri ve anında satıcı yanıtları",
   "footer.why4": "Favoriler gerçek zamanlı olarak eşitlenir",
   "footer.copyright": "© {year} Sellbye - bir demo pazaryeri uygulaması.",
+  "footer.marketSyriaGermany": "Suriye ve Almanya pazarı",
+  "footer.badgeSafe": "Güvenli buluşma noktaları",
+  "footer.currencyLabel": "Para birimleri",
+  "footer.bottomNote": "Sellbye – al, sat, konuş. Suriye ve Almanya'da.",
+  "footer.cta": "İlan ver",
 
   /* ----------------------------- categories ------------------------------ */
   "category.electronics": "Elektronik",
+  "category.refrigerators": "Buzdolapları ve dondurucular",
+  "category.washing-machines": "Çamaşır makineleri ve kurutucular",
   "category.computers": "Bilgisayarlar",
   "category.vehicles": "Araçlar",
   "category.bicycles": "Bisikletler",
@@ -201,6 +219,15 @@ export const tr: Dict = {
   "category.sports": "Spor & Hobi",
   "category.pets": "Evcil Hayvanlar",
   "category.free": "Ücretsiz & Takas",
+  "category.diy-tools": "Kendin Yap ve Aletler",
+  "category.kitchen-dining": "Mutfak ve Yemek",
+  "category.animals": "Hayvanlar",
+  "category.phones-tablets": "Telefonlar ve Tabletler",
+  "category.agriculture": "Tarım",
+  "category.food": "Gıda",
+  "category.services": "Hizmetler",
+  "category.property": "Emlak",
+  "category.lessons": "Dersler",
 
   /* ----------------------------- price types ------------------------------ */
   "pricetype.fixed": "Sabit fiyat",
@@ -229,6 +256,8 @@ export const tr: Dict = {
   "detail.posted": "Yayınlanma",
   "detail.adId": "İlan No",
   "detail.photoAria": "Fotoğraf {n}",
+  "detail.openPhoto": "Fotoğrafı aç",
+  "detail.photoViewer": "Fotoğraf görüntüleyici",
   "detail.fixedPrice": "Sabit fiyat",
   "detail.negotiableHint": "Fiyat pazarlığa açık - sohbette teklif ver",
   "detail.givenFree": "Ücretsiz veriliyor",
@@ -256,7 +285,7 @@ export const tr: Dict = {
 
   /* ------------------------------ post ad view ---------------------------- */
   "postad.title": "İlanını ver",
-  "postad.subtitle": "Dünya genelinde {cities}+ şehirdeki alıcılara ulaş. Bir dakikadan kısa sürer.",
+  "postad.subtitle": "Suriye ve Almanya'daki {cities} şehirdeki alıcılara ulaş. Bir dakikadan kısa sürer.",
   "postad.photos": "Fotoğraflar",
   "postad.photosHint": "En fazla {max} fotoğraf. İyi fotoğraflar daha hızlı satar.",
   "postad.addPhoto": "Fotoğraf ekle",
@@ -278,6 +307,7 @@ export const tr: Dict = {
   "postad.shipping": "Kargo / teslimat mümkün (sadece elden teslim değil)",
   "postad.city": "Şehir",
   "postad.cityPlaceholder": "örn. Berlin",
+  "postad.chooseCountryFirst": "Önce bir ülke seçin",
   "postad.country": "Ülke",
   "postad.chooseCountry": "Bir ülke seç",
   "postad.cancel": "İptal",
@@ -294,6 +324,10 @@ export const tr: Dict = {
   "postad.toast.priceInvalid": "Lütfen geçerli bir fiyat gir.",
   "postad.toast.live": "İlanın yayında!",
   "postad.toast.publishError": "İlan yayınlanamadı.",
+  "postad.editTitle": "İlanı düzenle",
+  "postad.editSubtitle": "Başlık, fiyat, fotoğraf veya kategoriyi değiştirin – ilan yayında kalır.",
+  "postad.saveChanges": "Değişiklikleri kaydet",
+  "postad.toast.updated": "Değişiklikler kaydedildi!",
 
   /* ------------------------------ my ads view ----------------------------- */
   "myads.title": "İlanlarım",
@@ -305,6 +339,8 @@ export const tr: Dict = {
   "myads.active": "Aktif",
   "myads.activate": "Aktifleştir",
   "myads.deleteAria": "İlanı sil",
+  "myads.edit": "Düzenle",
+  "myads.editAria": "İlanı düzenle",
   "myads.deleteTitle": "Bu ilan silinsin mi?",
   "myads.deleteDesc": "“{title}” pazaryerinden kaldırılacak. Bu işlem geri alınamaz.",
   "myads.keep": "İlanı koru",

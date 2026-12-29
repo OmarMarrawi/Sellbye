@@ -1,10 +1,13 @@
-import { NextResponse } from "next/server";
-import { SESSION_COOKIE, SESSION_COOKIE_OPTIONS } from "@/lib/auth";
+import { NextRequest, NextResponse } from "next/server";
+import { SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-export async function POST() {
+export async function POST(req: NextRequest) {
   const res = NextResponse.json({ ok: true });
-  res.cookies.set(SESSION_COOKIE, "", { ...SESSION_COOKIE_OPTIONS, maxAge: 0 });
+  res.cookies.set(SESSION_COOKIE, "", {
+    ...sessionCookieOptions(req),
+    maxAge: 0,
+  });
   return res;
 }

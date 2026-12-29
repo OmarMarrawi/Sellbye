@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="de" data-accent="indigo" data-look="minimal" data-design="report-schematic"><head><meta charset="utf-8"><title>Sellbye — Technisches Dokumentationspaket &amp; Kotlin-Migrationshandbuch</title><link rel="stylesheet" href="system.css"><style id="page-numbers">@page { size: A4; margin: 0.7in 0.75in 0.6in; @bottom-right { content: counter(page) "/" counter(pages); font-family: "Inter"; font-size: 9px; color: #8b9099; } }</style></head>
+<body class="doc genre-form relaxed">
+
+<p class="running">Sellbye · Technische Dokumentation · Intern · v0.2.1</p>
+
+<div class="doc-head">
+  <div>
+    <p class="kicker">Sellbye · Globaler Kleinanzeigen-Marktplatz</p>
+    <h1>Technisches Dokumentationspaket &amp; Migrationshandbuch</h1>
+  </div>
+  <div class="meta">Stand: 3. Dezember 2026<br>Projektversion 0.2.1<br>Zielgruppe: Android- und Backend-Entwicklung</div>
+</div>
+
+<p class="lead">Bauanleitung für den Neuaufbau von Sellbye als native Kotlin-Android-App — ausgehend vom heutigen Ist-Zustand: einer Next.js-Webanwendung mit Prisma/SQLite im selben Prozess, ohne eine einzige Zeile Android-Code.</p>
+
+<div class="summary-band">
+  <p class="lead">Sellbye ist heute eine Web-App, keine Android-App. Dieses Dokument beschreibt den Ist-Zustand ehrlich, benennt die technischen Schulden beim Namen und leitet daraus einen zwölfstufigen Migrationsplan sowie eine vollständige Play-Store-Checkliste ab.</p>
+  <div class="tiles">
+    <div class="tile"><span class="value" style="white-space: nowrap;">7</span><span class="label">Ansichten im Frontend</span><span class="delta">eigener Zustand-Router</span></div>
+    <div class="tile"><span class="value" style="white-space: nowrap;">16</span><span class="label">API-Routen unter src/app/api</span><span class="delta">kein separates Backend</span></div>
+    <div class="tile"><span class="value" style="white-space: nowrap;">7</span><span class="label">Prisma-Modelle (SQLite)</span><span class="delta">127 Zeilen Schema</span></div>
+    <div class="tile"><span class="value" style="white-space: nowrap;">0</span><span class="label">Android-Artefakte</span><span class="delta">keine APK, kein Gradle</span></div>
+  </div>
+</div>
+
+<h2>1. Projektüberblick</h2>
+
+<p>Sellbye ist ein globaler Kleinanzeigen-Marktplatz („Buy &amp; Sell Worldwide“): Nutzer stellen Anzeigen ein, durchsuchen sie, chatten mit Verkäufern und speichern Favoriten. Der Schwerpunkt der Zielgruppe liegt im Nahen Osten (Syrien, Libanon, Jordanien, Irak, Golfstaaten) und in Europa. Daraus folgen die sechs Sprachen Englisch, Deutsch, Arabisch (RTL), Türkisch, Französisch und Spanisch sowie die Anzeigewährungen Syrische Lira (SYP), US-Dollar und Euro. Zwei Besonderheiten in der Kopfzeile unterscheiden die App von einem gewöhnlichen Flohmarkt: ein Goldpreis-Ticker (Gold und Silber pro Gramm, 21/24 Karat) und ein Dollar-Lira-Wechselkurs-Ticker.</p>
+
+<div class="cols-2">
+  <div>
+    <h3>Aktueller Datenbestand</h3>
+    <table class="data">
+      <tbody><tr><th>Kennzahl</th><th class="num">Wert</th></tr>
+      <tr><td>Aktive Anzeigen</td><td class="num">88</td></tr>
+      <tr><td>Kategorien (3 Ebenen)</td><td class="num">154</td></tr>
+      <tr><td>Hauptkategorien</td><td class="num">16</td></tr>
+      <tr><td>Sprachen</td><td class="num">6</td></tr>
+      <tr><td>API-Routen</td><td class="num">16</td></tr>
+    </tbody></table>
+  </div>
+  <div>
+    <h3>Ziel dieser Dokumentation</h3>
+    <ul>
+      <li>Ein übernehmbares Entwicklungsteam soll den Ist-Zustand ohne Rückfragen verstehen.</li>
+      <li>Der Migrationsplan beschreibt den Neuaufbau als native Kotlin-App Schritt für Schritt.</li>
+      <li>Die Deployment-Checkliste führt bis zur Veröffentlichung bei Google Play.</li>
+      <li>Technische Schulden sind ausdrücklich benannt — nichts wird beschönigt.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="callout">
+  <p><b>Kernaussage für das Team:</b> Sellbye besitzt heute <b>kein</b> build.gradle, <b>kein</b> AndroidManifest und <b>keinen</b> Kotlin-Code. Wer „die App“ sucht, findet eine Next.js-Anwendung mit einem Bun-Prozess, in dem Frontend, API und Datenbankzugriff zusammenlaufen. Der Migrationsplan in Kapitel 7 ist daher ein Neubau mit Wiederverwendung der API-Verträge — keine Portierung.</p>
+</div>
+
+<h2>2. User-Stories</h2>
+
+<p>Die folgenden zehn Stories bilden den funktionalen Kern. Sie gelten unverändert für die Ziel-App und dienen als Abnahmekriterien für die Migration.</p>
+
+<div class="qa">
+  <div class="q"><span class="n">US-1</span><span>Stöbern</span></div>
+  <div class="a"><p>Als Besucher möchte ich auf der Startseite Kategorien, hervorgehobene Anzeigen und aktuelle Inserate sehen, um ohne Suchbegriff einen Einstieg zu finden.</p></div>
+</div>
+<div class="qa">
+  <div class="q"><span class="n">US-2</span><span>Suchen mit Live-Ergebnissen</span></div>
+  <div class="a"><p>Als Nutzer möchte ich tippen und nach 120 ms debouncte Ergebnisse für Titel, Beschreibung, Stadt und Land sehen, ohne eine Suchseite bestätigen zu müssen.</p></div>
+</div>
+<div class="qa">
+  <div class="q"><span class="n">US-3</span><span>Filtern</span></div>
+  <div class="a"><p>Als Nutzer möchte ich nach Kategorie (inklusive aller Unterkategorien), Zustand, Preisspanne und Standort filtern, um relevante Angebote zu isolieren.</p></div>
+</div>
+<div class="qa">
+  <div class="q"><span class="n">US-4</span><span>Anzeige einstellen</span></div>
+  <div class="a"><p>Als Verkäufer möchte ich eine Anzeige mit Titel, Beschreibung, Preisart, Zustand, Kategorie, Ort und bis zu sechs Fotos anlegen; die Fotos werden clientseitig auf 1000 px und Qualität 0,75 verkleinert.</p></div>
+</div>
+<div class="qa">
+  <div class="q"><span class="n">US-5</span><span>Favorit merken</span></div>
+  <div class="a"><p>Als Nutzer möchte ich Anzeigen per Herz-Toggle optimistisch als Favorit markieren und in einer eigenen Liste wiederfinden.</p></div>
+</div>
+<div class="qa">
+  <div class="q"><span class="n">US-6</span><span>Mit Verkäufern chatten</span></div>
+  <div class="a"><p>Als Käufer möchte ich pro Anzeige eine Konversation mit dem Verkäufer führen und neue Nachrichten in Echtzeit erhalten, mit Lesestatus je Seite.</p></div>
+</div>
+<div class="qa">
+  <div class="q"><span class="n">US-7</span><span>Eigene Anzeigen verwalten</span></div>
+  <div class="a"><p>Als Verkäufer möchte ich meine Anzeigen samt Aufrufzähler sehen und sie nach Bestätigung im Dialog löschen.</p></div>
+</div>
+<div class="qa">
+  <div class="q"><span class="n">US-8</span><span>Profil, Sprache und Währung ändern</span></div>
+  <div class="a"><p>Als Nutzer möchte ich Sprache, Anzeigewährung, Standort und Theme setzen und diese Einstellungen über Sitzungen hinweg behalten.</p></div>
+</div>
+<div class="qa">
+  <div class="q"><span class="n">US-9</span><span>Gold- und Wechselkurs einsehen</span></div>
+  <div class="a"><p>Als Nutzer möchte ich in der Kopfzeile Gold- und Silberpreis pro Gramm (21/24 Karat) sowie den Dollar-Lira-Kurs ablesen, um Preise einzuordnen.</p></div>
+</div>
+<div class="qa">
+  <div class="q"><span class="n">US-10</span><span>Konto anlegen und anmelden</span></div>
+  <div class="a"><p>Als Nutzer möchte ich mich mit E-Mail und Passwort registrieren oder anmelden — oder ohne Konto als Gast mit einer Demo-Identität stöbern und inserieren.</p></div>
+</div>
+
+<div style="break-before: auto;"></div>
+
+
+
+<h3>Sieben Ansichten und ein eigener Router</h3>
+
+<p>Das Frontend ist eine Single-Page-Anwendung. Die Ansichten liegen in <b>src/components/marketplace/views/</b>. Der Next.js-Router wird für die Ansichten <b>nicht</b> verwendet; es gibt genau eine Seitenroute, die die Shell <code>marketplace-app.tsx</code> einhängt. Die Navigation läuft über einen Zustand-Store (<b>src/store/app-store.ts</b>):</p>
+
+<table class="data">
+  <tbody><tr><th>Ansicht</th><th>Datei</th><th>Aufgabe</th><th>Route-Felder</th></tr>
+  <tr><td>Home</td><td>home-view.tsx</td><td>Kategorien, Featured, aktuelle Anzeigen</td><td><code>view: "home"</code></td></tr>
+  <tr><td>Suche</td><td>search-view.tsx</td><td>Live-Suche, Filter, Sortierung, Paginierung</td><td><code>view: "search"</code>, <code>categorySlug</code></td></tr>
+  <tr><td>Detail</td><td>listing-detail.tsx</td><td>Bilder, Beschreibung, Verkäufer, Chat-CTA</td><td><code>listingId</code></td></tr>
+  <tr><td>Anzeige aufgeben</td><td>post-ad-view.tsx</td><td>Formular, Bild-Upload, KI-Preisvorschlag</td><td><code>view: "post"</code></td></tr>
+  <tr><td>Chats</td><td>chats-view.tsx</td><td>Konversationsliste, Thread</td><td><code>conversationId</code></td></tr>
+  <tr><td>Favoriten</td><td>favorites-view.tsx</td><td>gemerkte Anzeigen</td><td><code>view: "favorites"</code></td></tr>
+  <tr><td>Meine Anzeigen</td><td>my-ads-view.tsx</td><td>eigene Inserate, Löschen</td><td><code>view: "myads"</code></td></tr>
+</tbody></table>
+
+<p>Der Store hält den Typ <code>Route { view, listingId?, conversationId?, categorySlug? }</code>, die aktuelle Route, einen <b>Navigationsstack</b> (<code>history</code>, auf 20 Einträge begrenzt) mit <code>navigate()</code> und <code>back()</code> sowie die Einstellungen Sprache, Währung, Standort (Stadt und Land getrennt), Suchbegriff und Nutzeridentität. Persistiert wird nur eine Teilmenge unter dem localStorage-Schlüssel <code>sellbye-prefs</code> (userId, currency, language, location, locationCountry, locationTouched); der Navigationsstack geht bei einem Reload verloren. Jede Navigation scrollt nach oben.</p>
+
+<h3>Navigationsflüsse</h3>
+
+<div class="timeline">
+  <div><div class="when">Stöbern</div>Home → Kategorie-Kachel → Suche (mit <code>categorySlug</code>) → Anzeige → Detail → „Chat“ → Chats (mit <code>conversationId</code>).</div>
+  <div><div class="when">Suchen</div>Header-Suchfeld (global) → Suche → Ergebnis → Detail → Zurück (Stack) → Suche mit erhaltenem Filterzustand.</div>
+  <div><div class="when">Inserieren</div>Bottom-Nav oder Profilmenü → „Anzeige aufgeben“ → nach Erfolg Detail der neuen Anzeige; Abbruch → Zurück zur vorherigen Ansicht.</div>
+  <div><div class="when">Verwalten</div>Profilmenü → „Meine Anzeigen“ → Löschdialog → Liste ohne die gelöschte Anzeige; Favoriten und Chats analog über Bottom-Nav und Profilmenü.</div>
+</div>
+
+<h3>Komponenten in src/components/marketplace/ (4627 Zeilen)</h3>
+
+<table class="data">
+  <tbody><tr><th>Komponente</th><th>Verantwortung</th></tr>
+  <tr><td>header.tsx</td><td>Suchfeld, <code>LocationPicker</code> als Popover, Sprach-, Währungs- und Profilmenü, Theme-Toggle, Gold- und SYP-Ticker, Zurück-Schaltfläche</td></tr>
+  <tr><td>bottom-nav.tsx</td><td>mobile Tab-Leiste: Stöbern, Chats, Favoriten, Meine Anzeigen, Anzeige aufgeben</td></tr>
+  <tr><td>listing-card.tsx</td><td>Karten-Darstellung mit Preisformatierung, Ortsflagge, <code>timeAgo</code>, Favoriten-Herz, Mikrointeraktionen (<code>card-lift</code>, <code>ring-gradient</code>, Parallax, <code>animate-heart-pop</code>)</td></tr>
+  <tr><td>brand.tsx</td><td>Logo und Wortmarke</td></tr>
+  <tr><td>footer.tsx</td><td>Seitenfuß mit Links und Sprachhinweisen</td></tr>
+  <tr><td>gold-price-dropdown.tsx</td><td>Gold/Silber pro Gramm, 21/24 Karat, 24-Stunden-Veränderung</td></tr>
+  <tr><td>syp-rate-dropdown.tsx</td><td>USD/SYP-Kurs, Aktualisierungszeit, Stale-Hinweis</td></tr>
+  <tr><td>auth-dialog.tsx</td><td>Anmelden, Registrieren, Demo-Identität</td></tr>
+  <tr><td>profile-dialog.tsx</td><td>Profil bearbeiten (Name, Sprache, Ort)</td></tr>
+  <tr><td>chat-thread.tsx</td><td>Nachrichtenverlauf, Eingabe, Lesestatus, Socket-Anbindung</td></tr>
+  <tr><td>marketplace-app.tsx</td><td>Shell: Bootstrap, Provider, Router-Auswertung, Header/Footer/Bottom-Nav</td></tr>
+  <tr><td>use-reveal.ts</td><td>Scroll-Reveal-Animation mit Respekt vor <code>prefers-reduced-motion</code></td></tr>
+</tbody></table>
+
+<p>Hinzu kommen <b>46 shadcn/ui-Basiskomponenten</b> in <b>src/components/ui/</b> (5408 Zeilen) auf Basis der Radix-Primitives.</p>
+
+<h3>Theming</h3>
+
+<ul>
+  <li>Farbpalette in <b>OKLCH</b>, Primärfarbe Indigo, Akzent Amber, Glassmorphism-Oberflächen, Schatten-Tokens.</li>
+  <li>Dark Mode über <code>next-themes</code> mit Class-Strategie (Klasse <code>dark</code> auf dem Wurzelelement).</li>
+  <li>Mikrointeraktionen als Utility-Klassen: <code>card-lift</code>, <code>ring-gradient</code>, <code>press</code>; Scroll-Reveal-Hook <code>use-reveal.ts</code>.</li>
+  <li>Arabisch: RTL durch Setzen von <code>document.documentElement.dir = "rtl"</code>; eigene Schrift <b>Noto Kufi Arabic</b> für <code>lang="ar"</code>.</li>
+</ul>
+
+<h3>Lokalisierung ohne next-intl</h3>
+
+<p><code>next-intl</code> ist zwar installiert, wird aber <b>nicht</b> verwendet (Ballast, siehe Kapitel 6). Stattdessen existiert ein eigenes Dictionary-System in <b>src/lib/i18n/</b> mit den Dateien <code>en.ts</code>, <code>de.ts</code>, <code>ar.ts</code>, <code>tr.ts</code>, <code>fr.ts</code>, <code>es.ts</code> — je 312+ Schlüssel, zusammen 2286 Zeilen. <code>en.ts</code> ist die Quelle der Wahrheit und definiert den Typ <code>Dict</code>; jede andere Sprache muss ihn vollständig implementieren.</p>
+
+<table class="data">
+  <tbody><tr><th>Aspekt</th><th>Umsetzung</th></tr>
+  <tr><td>Schlüsselschema</td><td>flache Punkt-Notation, z. B. <code>home.browsingIn</code>, <code>gold.karat21</code>, <code>header.searchPlaceholder</code></td></tr>
+  <tr><td>Interpolation</td><td>Platzhalter in geschweiften Klammern: <code>{place}</code>, <code>{country}</code>, <code>{max}</code></td></tr>
+  <tr><td>Zugriff</td><td>Hook <code>useT()</code> liefert <code>t(key, params?)</code>; Typ <code>TKey</code> verhindert Tippfehler</td></tr>
+  <tr><td>Kategorienamen</td><td><code>useCategoryName()</code> liest lokalisierte Namen, <code>useCategoryOptions()</code> baut Auswahllisten</td></tr>
+  <tr><td>Ortsnamen</td><td><b>src/lib/place-names.ts</b> übersetzt Länder und Städte in sechs Sprachen, Fallback Englisch</td></tr>
+  <tr><td>Richtung</td><td><code>RTL_LANGUAGES = ["ar"]</code>; <code>isLang()</code> validiert Werte aus localStorage und API</td></tr>
+</tbody></table>
+
+<h3>Datenabruf</h3>
+
+<p>Server-State wird über <b>TanStack React Query 5</b> verwaltet; alle Hooks liegen in <b>src/hooks/use-marketplace.ts</b> (Kategorien, Goldpreis mit 60-s-Refetch, unendliche Anzeigenliste, Favoriten-Toggle, Konversationen, Nachrichten, KI-Preisvorschlag, Bootstrap-User). Die Live-Suche nutzt <code>use-debounced-value.ts</code> mit 120 ms Verzögerung. Client-State (Route, Einstellungen, Identität) liegt in Zustand — eine klare, aber ungewöhnliche Trennung für ein Next-Projekt, die bei der Migration auf ViewModel + StateFlow übertragen wird.</p>
+
+<div style="break-before: auto;"></div>
+
+<h2>4. Backend-Architektur (Ist-Zustand)</h2>
+
+<p>Es gibt <b>kein getrenntes Backend</b>. Die API-Routen laufen im Next.js-Serverprozess und greifen direkt über den Prisma-Client auf SQLite zu. Ein Repository- oder Service-Layer fehlt — das ist eine benannte technische Schuld.</p>
+
+<h3>Die 16 API-Routen</h3>
+
+<table class="data">
+  <tbody><tr><th>Route</th><th>Methoden</th><th>Funktion</th></tr>
+  <tr><td>/api/listings</td><td>GET, POST</td><td>Liste mit Filtern/Sortierung/Paginierung; Anzeige anlegen</td></tr>
+  <tr><td>/api/listings/<span class="blank" style="font-size: 12px;">id</span></td><td>GET, PATCH, DELETE</td><td>Einzelanzeige, Änderung, Löschung</td></tr>
+  <tr><td>/api/listings/<span class="blank" style="font-size: 12px;">id</span>/view</td><td>POST</td><td>Aufrufzähler (<code>views</code>)</td></tr>
+  <tr><td>/api/categories</td><td>GET</td><td>verschachtelter Kategoriebaum</td></tr>
+  <tr><td>/api/favorites</td><td>GET, POST, DELETE</td><td>Favoritenliste und Toggle</td></tr>
+  <tr><td>/api/conversations</td><td>GET, POST</td><td>Konversationsliste, Konversation anlegen</td></tr>
+  <tr><td>/api/conversations/<span class="blank" style="font-size: 12px;">id</span></td><td>GET, PATCH</td><td>Detail, Lesestatus</td></tr>
+  <tr><td>/api/conversations/<span class="blank" style="font-size: 12px;">id</span>/messages</td><td>GET, POST</td><td>Nachrichten lesen und senden</td></tr>
+  <tr><td>/api/auth/login</td><td>POST</td><td>Anmeldung, Session-Cookie</td></tr>
+  <tr><td>/api/auth/register</td><td>POST</td><td>Registrierung</td></tr>
+  <tr><td>/api/auth/logout</td><td>POST</td><td>Cookie löschen</td></tr>
+  <tr><td>/api/me</td><td>GET, POST, PATCH</td><td>Identität lesen, Demo-Identität anlegen, Profil ändern</td></tr>
+  <tr><td>/api/gold-price</td><td>GET</td><td>Edelmetall- und FX-Kurse mit Fallback-Kette</td></tr>
+  <tr><td>/api/ai/price</td><td>POST</td><td>Preisvorschlag über z-ai-web-dev-sdk</td></tr>
+</tbody></table>
+
+
+
+<h3>Authentifizierung</h3>
+
+<p>Ein eigenes, dependency-freies Session-System in <b>src/lib/auth.ts</b>:</p>
+<ol class="steps">
+  <li><b>Passwörter:</b> scrypt mit zufälligem Salt, gespeichert als <code>"salt:hash"</code>. Vergleich über <code>timingSafeEqual</code>.</li>
+  <li><b>Token:</b> stateless <code>userId.expiry.signature</code>, signiert mit HMAC-SHA256 (base64url), Gültigkeit 30 Tage.</li>
+  <li><b>Transport:</b> httpOnly-Cookie <code>sellbye_session</code>, <code>sameSite=lax</code>, <code>path=/</code> — <b>secure: false</b>, weil die Sandbox über HTTP läuft.</li>
+</ol>
+
+<div class="callout">
+  <p><b>Sicherheitslücke (kritisch):</b> Fällt <code>process.env.AUTH_SECRET</code> auf den fest eingebauten Dev-Wert zurück (<code>"sellbye-local-dev-secret-change-in-production"</code>), kann jeder mit Kenntnis des Quellcodes gültige Session-Tokens für beliebige Nutzer-IDs erzeugen. Zusätzlich fehlt das <code>secure</code>-Flag am Cookie. Beides muss vor jeder Veröffentlichung behoben werden — und ist im Migrationsplan (Schritt 11) als harter Blocker markiert.</p>
+</div>
+
+<h3>Realtime-Chat</h3>
+
+<p>Der Live-Chat läuft über einen separaten <b>Bun-Dienst</b> unter <b>mini-services/chat-service</b> (socket.io, Port <b>3003</b>, <b>181 Zeilen</b>). Er bietet die REST-Endpunkte <code>/health</code> und <code>/emit</code> (Body <code>{ room, event, data }</code>) sowie die Socket-Räume <code>conv:&lt;id&gt;</code> und <code>user:&lt;id&gt;</code>. Die API-Routen bleiben <b>Source of Truth</b> (SQLite); der Dienst pusht nur Live-Events. <b>src/lib/broadcast.ts</b> ruft <code>/emit</code> fire-and-forget mit 1,5-s-Timeout auf — Ausfälle werden still ignoriert, Clients fallen auf Refetch zurück.</p>
+
+<h3>Externe Dienste</h3>
+
+<table class="data">
+  <tbody><tr><th>Dienst</th><th>Zweck</th><th>Fallback</th></tr>
+  <tr><td>gold-api.com</td><td>Spotpreise XAU/XAG pro Unze</td><td>DB-Snapshots, dann eingebaute Konstanten</td></tr>
+  <tr><td>frankfurter.dev</td><td>EUR/GBP-Kurse</td><td>open.er-api.com, dann statische Werte</td></tr>
+  <tr><td>open.er-api.com</td><td>SYP-Kurs (nicht bei frankfurter)</td><td>statischer Marktkurs</td></tr>
+  <tr><td>z-ai-web-dev-sdk</td><td>Preisvorschläge für neue Anzeigen</td><td>Vorschlag entfällt</td></tr>
+</tbody></table>
+
+<p>Jeder erfolgreiche Goldpreis-Abruf schreibt einen Eintrag in <code>GoldPriceSnapshot</code> (mindestens 55 s Abstand, 8 Tage Aufbewahrung). Die 24-Stunden-Veränderung wird gegen den Snapshot berechnet, der 24 h zurückliegt (akzeptiertes Fenster 18–60 h). Der Endpunkt antwortet mit <code>stale: true</code>, sobald Snapshot oder Konstante einspringen. Abweichung zum Kurzkonzept: Die Route enthält zusätzlich goldprice.org, Binance (PAXGUSDT) und Yahoo-Futures (GC=F/SI=F) als Quellen für die 24-h-Referenz.</p>
+
+<div style="break-before: auto;"></div>
+
+<h2>5. Datenmodell</h2>
+
+<p>Prisma 6 mit SQLite, <b>prisma/schema.prisma</b> (127 Zeilen), sieben Modelle. Alle Primärschlüssel sind <code>cuid()</code>-Strings.</p>
+
+<h3>User</h3>
+<table class="data">
+  <tbody><tr><th>Feld</th><th>Typ</th><th>Default / Index</th><th>Anmerkung</th></tr>
+  <tr><td>id</td><td>String</td><td>cuid()</td><td>Primärschlüssel</td></tr>
+  <tr><td>name</td><td>String</td><td>—</td><td>Anzeigename</td></tr>
+  <tr><td>email</td><td>String?</td><td>@unique</td><td>null bei Demo-/Gast-Identitäten</td></tr>
+  <tr><td>passwordHash</td><td>String?</td><td>—</td><td>scrypt „salt:hash“, null für Gast</td></tr>
+  <tr><td>language</td><td>String</td><td>"en"</td><td>en | de | ar | tr | fr | es</td></tr>
+  <tr><td>city</td><td>String</td><td>""</td><td>Standardstandort</td></tr>
+  <tr><td>country</td><td>String</td><td>""</td><td>englischer Name</td></tr>
+  <tr><td>isDemoSeller</td><td>Boolean</td><td>false</td><td>Seed-Verkäufer</td></tr>
+  <tr><td>createdAt / updatedAt</td><td>DateTime</td><td>now() / @updatedAt</td><td>—</td></tr>
+</tbody></table>
+
+<h3>Category</h3>
+<table class="data">
+  <tbody><tr><th>Feld</th><th>Typ</th><th>Default / Index</th><th>Anmerkung</th></tr>
+  <tr><td>id</td><td>String</td><td>cuid()</td><td>—</td></tr>
+  <tr><td>slug</td><td>String</td><td>@unique</td><td>z. B. <code>shoes</code></td></tr>
+  <tr><td>name</td><td>String</td><td>—</td><td>englischer Name</td></tr>
+  <tr><td>icon</td><td>String</td><td>—</td><td>Lucide-Icon-Name</td></tr>
+  <tr><td>path</td><td>String</td><td>"" / @@index(<span class="blank" style="font-size: 12px;">path</span>)</td><td>Slug-Pfad, z. B. <code>fashion/women/shoes</code></td></tr>
+  <tr><td>depth</td><td>Int</td><td>1</td><td>1 = Haupt, 2 = Unter, 3 = Blatt</td></tr>
+  <tr><td>names</td><td>String</td><td>"{}"</td><td>JSON: <code>{"en":"…","de":"…","ar":"…"}</code></td></tr>
+</tbody></table>
+
+<h3>Listing</h3>
+<table class="data">
+  <tbody><tr><th>Feld</th><th>Typ</th><th>Default / Index</th><th>Anmerkung</th></tr>
+  <tr><td>id</td><td>String</td><td>cuid()</td><td>—</td></tr>
+  <tr><td>title / description</td><td>String</td><td>—</td><td>Validierung in Zod</td></tr>
+  <tr><td>price</td><td>Float</td><td>—</td><td>0 bei free/swap</td></tr>
+  <tr><td>currency</td><td>String</td><td>"EUR"</td><td>EUR | USD | GBP | SYP</td></tr>
+  <tr><td>priceType</td><td>String</td><td>"fixed"</td><td>fixed | negotiable | free | swap</td></tr>
+  <tr><td>condition</td><td>String</td><td>"good"</td><td>new | like_new | good | used</td></tr>
+  <tr><td>categoryId</td><td>String FK</td><td>@@index</td><td>→ Category</td></tr>
+  <tr><td>sellerId</td><td>String FK</td><td>—</td><td>→ User</td></tr>
+  <tr><td>city / country</td><td>String</td><td>—</td><td>englische Namen</td></tr>
+  <tr><td>images</td><td>String</td><td>"[]"</td><td>JSON-Array von Data-URLs</td></tr>
+  <tr><td>status</td><td>String</td><td>"active"</td><td>active | sold</td></tr>
+  <tr><td>views</td><td>Int</td><td>0</td><td>Aufrufzähler</td></tr>
+  <tr><td>featured / delivery</td><td>Boolean</td><td>false</td><td>hervorgehoben / Lieferung</td></tr>
+  <tr><td>createdAt / updatedAt</td><td>DateTime</td><td>now() / @updatedAt</td><td>@@index(<span class="blank" style="font-size: 12px;">status, createdAt</span>)</td></tr>
+</tbody></table>
+
+<h3>Favorite, Conversation, Message, GoldPriceSnapshot</h3>
+<table class="data">
+  <tbody><tr><th>Modell</th><th>Felder</th><th>Schlüssel</th></tr>
+  <tr><td>Favorite</td><td>id, userId (FK User), listingId (FK Listing), createdAt</td><td>@@unique(<span class="blank" style="font-size: 12px;">userId, listingId</span>)</td></tr>
+  <tr><td>Conversation</td><td>id, listingId, buyerId, sellerId, buyerReadAt?, sellerReadAt?, lastMessageAt (now), createdAt</td><td>@@unique(<span class="blank" style="font-size: 12px;">listingId, buyerId</span>)</td></tr>
+  <tr><td>Message</td><td>id, conversationId, senderId, content, createdAt</td><td>@@index(<span class="blank" style="font-size: 12px;">conversationId, createdAt</span>)</td></tr>
+  <tr><td>GoldPriceSnapshot</td><td>id, metal (XAU|XAG), usdPerOunce, source ("gold-api.com"), fetchedAt</td><td>@@index(<span class="blank" style="font-size: 12px;">metal, fetchedAt</span>)</td></tr>
+</tbody></table>
+
+<h3>Normalisierungsschwächen für den Postgres-Umzug</h3>
+<ul>
+  <li><b>Strings statt Enums:</b> <code>currency</code>, <code>priceType</code>, <code>condition</code>, <code>status</code> sind freie Strings; bei Postgres als native Enums oder Check-Constraints abbilden.</li>
+  <li><b>JSON als Text:</b> <code>images</code> und <code>names</code> sind JSON-Strings statt <code>jsonb</code> — keine serverseitige Filterung, kein GIN-Index möglich.</li>
+  <li><b>Suche:</b> <code>contains</code> ist in SQLite automatisch case-insensitiv, in Postgres <b>nicht</b>. Es braucht <code>mode: "insensitive"</code>, <code>citext</code> oder <code>ILIKE</code>; besser <code>pg_trgm</code> mit GIN-Index für Titel, Beschreibung, Stadt, Land.</li>
+  <li><b>Bilder in der Datenbank:</b> Data-URLs als Textblob sprengen die Zeile; für Postgres auf Objektspeicher (S3-kompatibel) plus URL-Feld umstellen.</li>
+</ul>
+
+<h3>Kategoriebaum</h3>
+<p>Der Baum liegt als Code in <b>src/lib/category-tree.ts</b> (Tupel <code><span class="blank inline">slug, en, de, ar, children?</span></code>) und wird per Seed idempotent in die Tabelle gespiegelt: <b>prisma/seed-categories.ts</b> matcht über <code>slug</code> und aktualisiert statt zu löschen. 16 Hauptkategorien in fester Reihenfolge — electronics, phones-tablets, computers, fashion, vehicles, property, services, diy-tools, kitchen-dining, animals, agriculture, food, furniture, lessons, sports, free — insgesamt 154 Knoten über drei Ebenen. Der Filter <code>categorySlugsForFilter()</code> löst einen Elternpfad auf Knoten plus direkte Kinder auf.</p>
+
+<div style="break-before: auto;"></div>
+
+
+
+<h3>Funktionsbeschreibungen</h3>
+
+<table class="data">
+  <tbody><tr><th>Funktion</th><th>Ablauf</th><th>Fehlerbehandlung</th></tr>
+  <tr><td>Registrierung / Login</td><td>Zod-Validierung → scrypt-Prüfung → HMAC-Token → httpOnly-Cookie (30 Tage)</td></tr>
+  <tr><td>Gast-Identität</td><td><code>POST /api/me</code> ohne Login legt Demo-Nutzer an bzw. liefert ihn zurück</td><td>Fehler → Toast, App bleibt lesbar</td></tr>
+  <tr><td>Anzeige anlegen</td><td>Zod → Nutzer- und Kategorieprüfung (Pfad oder Slug) → <code>images</code> als JSON → Preis 0 bei free/swap</td><td>400 mit erster Zod-Meldung, 500 bei DB-Fehler</td></tr>
+  <tr><td>Bilder</td><td><code>fileToResizedDataUrl</code>: Datei lesen → Canvas-Skalierung auf max. 1000 px → JPEG 0,75, max. 6 Bilder</td><td>Fehler beim Lesen/Dekodieren → Fehlermeldung, kein Upload</td></tr>
+  <tr><td>Anzeigenliste</td><td>Offset-Paginierung (page/pageSize, max. 48), Sortierung newest / price_asc / price_desc / popular</td><td>500 mit <code>{ error }</code>, UI zeigt Retry</td></tr>
+  <tr><td>Suche</td><td>120-ms-Debounce → <code>q</code> gegen Titel, Beschreibung, Stadt, Land</td><td>leere Trefferliste statt Fehler</td></tr>
+  <tr><td>Favoriten</td><td>Toggle mit optimistischem Update, Rollback bei Fehler</td><td>Rollback + Toast</td></tr>
+  <tr><td>Chat</td><td>Konversation anlegen (unique listing+buyer) → Nachricht speichern → <code>broadcastToRoom</code> → Lesestatus setzen</td><td>Broadcast still ignoriert; Client refetcht</td></tr>
+  <tr><td>Anzeige löschen</td><td>Bestätigungsdialog → DELETE → Cache-Invalidierung</td></tr>
+  <tr><td>KI-Preisvorschlag</td><td><code>POST /api/ai/price</code> mit Titel/Kategorie/Zustand → Vorschlag als Formularhilfe</td><td>Fehler → Feld bleibt leer, Hinweis</td></tr>
+  <tr><td>Goldpreis</td><td>Cache 60 s → Live-Quelle → Snapshots (<code>stale</code>) → Konstanten</td><td>immer HTTP 200, Stale-Kennzeichnung</td></tr>
+  <tr><td>Währung</td><td>Umrechnung über EUR als Basis; SYP ganzzahlig mit Symbol <code>ل.س</code></td><td>gleiche Währung → keine Umrechnung (Rundungsverlust vermeiden)</td></tr>
+</tbody></table>
+
+<h3>Abhängigkeiten</h3>
+<table class="data">
+  <tbody><tr><th>Bibliothek</th><th>Version</th><th>Begründung</th></tr>
+  <tr><td>next</td><td>16.1.1</td><td>App-Router, Server, API-Routen</td></tr>
+  <tr><td>react / react-dom</td><td>19</td><td>UI</td></tr>
+  <tr><td>typescript</td><td>5</td><td>Typsicherheit</td></tr>
+  <tr><td>tailwindcss (+ @tailwindcss/postcss, tw-animate-css)</td><td>4</td><td>Styling, Animationen</td></tr>
+  <tr><td>shadcn/ui auf Radix</td><td>Dialog, Dropdown-Menü, Popover, Select, Tabs, Tooltip, Scroll-Area, Switch, Slider, Toast, Avatar, Label u. a.</td></tr>
+  <tr><td>lucide-react</td><td>0.525</td><td>Icons</td></tr>
+  <tr><td>class-variance-authority / clsx / tailwind-merge</td><td>0.7.1 / 2.1.1 / 3.3.1</td><td>Varianten und Klassenzusammenführung</td></tr>
+  <tr><td>next-themes</td><td>0.4.6</td><td>Dark Mode</td></tr>
+  <tr><td>zustand</td><td>5.0.6</td><td>Router- und Einstellungs-Store</td></tr>
+  <tr><td>@tanstack/react-query</td><td>Server-State, Caching, Refetch</td></tr>
+  <tr><td>react-hook-form + @hookform/resolvers + zod</td><td>Formulare und Validierung</td></tr>
+  <tr><td>sonner</td><td>2.0.6</td><td>Toasts</td></tr>
+  <tr><td>framer-motion</td><td>Animationen</td></tr>
+  <tr><td>date-fns</td><td>Zeitangaben</td></tr>
+  <tr><td>socket.io / socket.io-client</td><td>4.8.4</td><td>Realtime-Chat</td></tr>
+  <tr><td>prisma / @prisma/client</td><td>6.11.1</td><td>ORM und Migrationen</td></tr>
+  <tr><td>sharp</td><td>0.34.3</td><td>serverseitige Bildverarbeitung</td></tr>
+  <tr><td>vaul / cmdk / embla-carousel / recharts</td><td>Drawer, Command-Menü, Karussell, Diagramme</td></tr>
+  <tr><td>uuid</td><td>ID-Erzeugung</td></tr>
+  <tr><td>z-ai-web-dev-sdk</td><td>0.0.18</td><td>KI-Preisvorschlag</td></tr>
+</tbody></table>
+
+<p><b>Ballast (nicht genutzt, Kandidaten zum Entfernen):</b> next-intl, next-auth, @mdxeditor/editor, @tanstack/react-table, react-markdown, react-syntax-highlighter, input-otp, react-resizable-panels sowie alle @dnd-kit/*-Pakete. Jedes Paket erhöht Installationszeit, Angriffsfläche und Audit-Aufwand ohne Funktion.</p>
+
+<p><b>Dev-Abhängigkeiten:</b> eslint 9, eslint-config-next, @types/react, @types/react-dom, bun-types, tailwindcss 4, @tailwindcss/postcss 4, tw-animate-css, typescript 5.</p>
+
+<h3>Build-Konfiguration (Ist-Zustand)</h3>
+<ul>
+  
+  <li><b>Skripte:</b> <code>dev</code> (next dev -p 3000), <code>build</code> (next build + Kopieren von <code>.next/static</code> und <code>public</code> in <code>.next/standalone</code>), <code>start</code> (bun .next/standalone/server.js), <code>lint</code>, <code>db:push</code>, <code>db:generate</code>, <code>db:migrate</code>, <code>db:reset</code>.</li>
+  <li><b>Laufzeit:</b> Bun. <b>Android-Buildkonfiguration:</b> keine vorhanden.</li>
+</ul>
+
+<h3>Gradle-Konfiguration der Ziel-App</h3>
+<table class="data">
+  <tbody><tr><th>Element</th><th>Festlegung</th></tr>
+  <tr><td>Kotlin / AGP</td><td>Kotlin 2.x, Android Gradle Plugin 8.x</td></tr>
+  <tr><td>SDK</td><td>compileSdk 35, targetSdk 35, minSdk 23</td></tr>
+  <tr><td>JDK</td><td>17</td></tr>
+  <tr><td>Versionsverwaltung</td><td>Version-Catalog <code>gradle/libs.versions.toml</code></td></tr>
+  <tr><td>Signierung</td><td>Release-Keystore <b>nicht</b> im Repo; Pfad, Store-Passwort, Key-Alias und Key-Passwort aus <code>local.properties</code></td></tr>
+  <tr><td>Build-Typen</td><td><code>debug</code> (applicationIdSuffix, debuggable), <code>release</code> mit <code>isMinifyEnabled = true</code> und <code>isShrinkResources = true</code></td></tr>
+  <tr><td>R8-Regeln</td><td>Keep-Regeln für Retrofit-Interfaces, Kotlinx-Serialization-Serializer, Room-Entities/DAOs</td></tr>
+  <tr><td>Artefakt</td><td><code>bundleRelease</code> → AAB für Google Play</td></tr>
+</tbody></table>
+
+<div style="break-before: auto;"></div>
+
+<h2>7. Migrationsplan: Neuaufbau in Kotlin</h2>
+
+<ol class="steps">
+  <li><b>Projektgerüst.</b> Neues Android-Projekt mit Jetpack Compose und Material 3, Package <code>com.sellbye.app</code>, Module <code>:app</code>, <code>:core</code> (Netz, Design, Daten), <code>:feature</code> (home, search, detail, post, chats, favorites, myads). Version-Catalog anlegen.</li>
+  <li><b>Design-Tokens.</b> OKLCH-Werte in sRGB/Compose-<code>Color</code> umrechnen (Indigo primär, Amber sekundär), Light- und Dark-<code>ColorScheme</code> bauen, Typografie auf Material 3 übertragen, Glassmorphism durch <code>Surface</code> mit Elevation ersetzen. Mikrointeraktionen (<code>card-lift</code>, <code>ring-gradient</code>, <code>press</code>) als Modifier neu implementieren.</li>
+  <li><b>Navigation.</b> Navigation Compose mit sieben Zielen (home, search, detail/{listingId}, post, chats/{conversationId?}, favorites, myads) und denselben Flüssen wie in Kapitel 3; Filter- und Suchzustand in einem <code>SavedStateHandle</code> statt im Stack.</li>
+  
+  
+  
+  <li><b>State.</b> ViewModel + StateFlow + Coroutines; <code>UiState</code> als sealed Interface (Loading, Content, Empty, Error), <code>repeatOnLifecycle</code> im Compose-Code. Kein State im Composable.</li>
+  
+  <li><b>Lokalisierung.</b> <code>strings.xml</code> in <code>values/</code>, <code>values-de/</code>, <code>values-ar/</code> (RTL), <code>values-tr/</code>, <code>values-fr/</code>, <code>values-es/</code>; die 312 Dictionary-Schlüssel werden zu String-Ressourcen (<code>home.browsingIn</code> → <code>home_browsingIn</code>), Platzhalter <code>{place}</code> zu <code>%1$s</code>. <code>android:supportsRtl="true"</code>, Kategorie- und Ortsnamen weiterhin aus der API.</li>
+  <li><b>Realtime.</b> socket.io ist in Kotlin nicht direkt nutzbar. Optionen: (a) Server-Sent Events oder FCM für Push, (b) REST-Polling-Fallback auf <code>/api/conversations/<span class="blank inline">id</span>/messages</code> für den Start. Empfehlung: REST-Polling als Basis, FCM für Hintergrund-Benachrichtigung.</li>
+  <li><b>Auth.</b> Session-Cookie durch Bearer-Token (JWT) ersetzen — Android-Cookie-Handling ist fragil. Neuer Endpunkt <code>/api/auth/token</code> liefert ein signiertes Token; <code>AUTH_SECRET</code> muss zwingend gesetzt sein, sonst Startabbruch.</li>
+  <li><b>Datenbank.</b> SQLite → Postgres: Prisma-Provider wechseln, Migrationen neu erzeugen (<code>prisma migrate dev</code> gegen die neue Datenbank), Enums und <code>jsonb</code> einführen, case-insensitive Suche prüfen (siehe Kapitel 5).</li>
+</ol>
+
+<div class="callout">
+  <p><b>Reihenfolge-Empfehlung:</b> Schritt 12 (Postgres + AUTH_SECRET) <b>vor</b> dem ersten internen Test durchführen — sonst werden Client-Artefakte gegen eine unsichere und nicht skalierbare Instanz gebaut.</p>
+</div>
+
+<div style="break-before: auto;"></div>
+
+<h2>8. Deployment-Checkliste für Google Play</h2>
+
+<table class="data">
+  <tbody><tr><th>Nr.</th><th>Aufgabe</th><th>Status / Detail</th></tr>
+  <tr><td class="num">1</td><td>App-Icon</td><td>alle Dichten + adaptives Icon (Vorder-/Hintergrund) + 512×512-Play-Store-Icon</td></tr>
+  <tr><td class="num">2</td><td>Screenshots</td><td>Phone mind. 2, empfohlen 8; zusätzlich Tablet</td></tr>
+  <tr><td class="num">3</td><td>Feature-Grafik</td></tr>
+  <tr><td class="num">4</td><td>Datenschutzerklärung</td><td>öffentliche URL — Pflicht, da Konten, Standort, Fotos und Chat verarbeitet werden</td></tr>
+  <tr><td class="num">5</td><td>Nutzungsbedingungen</td><td>öffentliche URL, in allen Store-Sprachen verlinkt</td></tr>
+  <tr><td class="num">6</td><td>Data-Safety-Formular</td><td>Play Console: erhobene Daten, Zweck, Weitergabe an Dritte (gold-api.com, FX-Dienste)</td></tr>
+  <tr><td class="num">7</td><td>Inhaltsklassifizierung</td><td>Fragebogen ausfüllen (Nutzerinhalte, Chat, Standort)</td></tr>
+  <tr><td class="num">8</td><td>Zielgruppe</td><td>Altersfreigabe, keine Ansprache von Kindern</td></tr>
+  <tr><td class="num">9</td><td>Signierung</td><td>Play App Signing aktivieren, Upload-Keystore getrennt verwahren</td></tr>
+  <tr><td class="num">10</td><td>Artefakt</td><td>AAB statt APK</td></tr>
+  <tr><td class="num">11</td><td>Teststrecke</td><td>interne Tests → geschlossener Test mit 12 Testern über 14 Tage (Pflicht für neue Entwicklerkonten) → Produktion</td></tr>
+  <tr><td class="num">12</td><td>Store-Listing</td><td>Titel, Kurzbeschreibung, vollständige Beschreibung in den sechs Sprachen</td></tr>
+  <tr><td class="num">13</td><td>Versionierung</td><td>versionCode / versionName, Release-Notes pro Track</td></tr>
+</tbody></table>
+
+<h2>9. APK und Quellcode-Struktur</h2>
+
+<p>Projektwurzel: <code>C:/Users/OmarB/Downloads/sellbye-project (1)</code></p>
+
+<table class="data">
+  <tbody><tr><th>Verzeichnis</th><th>Inhalt</th><th class="num">Zeilen</th></tr>
+  <tr><td>src/app</td><td>Seiten und 16 API-Routen</td><td class="num">1428</td></tr>
+  <tr><td>src/components/marketplace</td><td>Fachliche Komponenten</td><td class="num">4627</td></tr>
+  <tr><td>src/components/ui</td><td>46 shadcn/ui-Basiskomponenten</td><td class="num">5408</td></tr>
+  <tr><td>src/lib</td><td>Logik ohne i18n (auth, dto, currency, image, place-names, category-tree)</td><td class="num">2108</td></tr>
+  <tr><td>src/lib/i18n</td><td>sechs Dictionaries, 312+ Schlüssel je Sprache</td><td class="num">2286</td></tr>
+  <tr><td>src/hooks, src/store</td><td>React-Query-Hooks, Debounce, Zustand-Store</td><td class="num">—</td></tr>
+  <tr><td>prisma/</td><td>schema.prisma (127), seed-categories.ts, custom.db</td><td class="num">—</td></tr>
+  <tr><td>mini-services/chat-service</td><td>Bun + socket.io, Port 3003</td><td class="num">181</td></tr>
+  <tr><td>db/custom.db</td><td>SQLite-Datenbankdatei</td><td class="num">—</td></tr>
+</tbody></table>
+
+<p>Gesamt rund <b>15 800 Zeilen</b> Anwendungscode ohne <code>node_modules</code>.</p>
+
+<h3>APK-Status</h3>
+<p>Es existiert <b>keine APK</b>. Als pragmatischer Weg zu einer installierbaren App ist eine <b>Trusted Web Activity (TWA)</b> über Bubblewrap beschrieben — kein Ersatz für die native Neuentwicklung, aber ein sofortiger Store-fähiger Zwischenschritt.</p>
+
+<table class="data">
+  <tbody><tr><th>Voraussetzung</th><th>Bedingung</th></tr>
+  <tr><td>Hosting</td><td>HTTPS auf einer festen Domain (TWA verlangt ein digital asset link)</td></tr>
+  <tr><td>AUTH_SECRET</td><td>zwingend gesetzt — sonst unsichere Session-Tokens</td></tr>
+  <tr><td>Datenbank</td><td>Postgres statt SQLite (Hoster-Dateisystem ist flüchtig)</td></tr>
+  <tr><td>assetlinks.json</td><td><code>/.well-known/assetlinks.json</code> mit SHA-256-Fingerprint des Signaturschlüssels</td></tr>
+</tbody></table>
+
+<p>Befehle:</p>
+<ol class="steps">
+  <li><code>npx @bubblewrap/cli init --manifest https://&lt;domain&gt;/manifest.json</code></li>
+  
+  <li><code>npx @bubblewrap/cli build</code> → AAB/APK im Ausgabeverzeichnis</li>
+</ol>
+
+
+
+<h2>10. Technische Schulden</h2>
+
+<table class="data">
+  <tbody><tr><th>Schuld</th><th>Auswirkung</th><th>Behebung</th></tr>
+  <tr><td>Fester AUTH_SECRET-Fallback</td><td>Token fälschbar — kritisch</td><td>Startabbruch ohne gesetztes Secret</td></tr>
+  <tr><td>Cookie <code>secure: false</code></td><td>Session über HTTP abgreifbar</td><td>HTTPS erzwingen, Flag setzen</td></tr>
+  <tr><td><code>ignoreBuildErrors: true</code></td><td>Typprüfung abgeschaltet</td><td>Build nur mit 0 Fehlern zulassen</td></tr>
+  <tr><td>Keine Repository-Schicht</td><td>Prisma-Zugriff verstreut in 16 Routen</td><td>Service-Layer, dann Kotlin-Repositories</td></tr>
+  <tr><td>Strings statt Enums</td><td>inkonsistente Werte möglich</td><td>Postgres-Enums (Schritt 12)</td></tr>
+  <tr><td>JSON als Text</td><td>keine Abfrage/Indizierung</td><td><code>jsonb</code> + GIN</td></tr>
+  <tr><td>Bilder als Data-URL in der DB</td><td>Zeilenblähung, langsame Listen</td><td>Objektspeicher + URL</td></tr>
+  <tr><td>Kein next-intl, aber installiert</td><td>Eigenbau-Wartung + Ballast</td><td>Ballast entfernen, Eigenbau behalten</td></tr>
+  <tr><td>Neun ungenutzte Pakete</td><td>Audit- und Angriffsfläche</td><td>entfernen (Kapitel 6)</td></tr>
+  <tr><td>Statische FX-Raten in <code>currency.ts</code></td><td>Preisumrechnung driftet von Live-Kurs ab</td><td>Raten aus <code>/api/gold-price</code> beziehen</td></tr>
+  <tr><td>Router-Stack nur im Speicher</td><td>Reload verliert Verlauf</td><td>Deep Links in der Ziel-App</td></tr>
+</tbody></table>
+
+<h2>11. Übergabe — nächste Schritte</h2>
+<div class="timeline">
+  <div><div class="when">Woche 1</div>Sicherheitslücken schließen: AUTH_SECRET erzwingen, Cookie-Flag, <code>ignoreBuildErrors</code> entfernen.</div>
+  <div><div class="when">Woche 2–3</div>Postgres-Umzug, Enums und <code>jsonb</code>, Suche mit <code>pg_trgm</code> prüfen.</div>
+  <div><div class="when">Woche 3–4</div>Token-Auth-Endpunkt, damit Android ohne Cookies arbeitet.</div>
+  <div><div class="when">Ab Woche 4</div>Migrationsschritte 1–9 der Kotlin-App; Chat zuerst per REST-Polling.</div>
+</div>
+
+<div class="callout">
+  <p><b>Fazit:</b> Sellbye ist funktional vollständig, aber technisch eine Webanwendung mit Sicherheits- und Normalisierungsschulden. Der Weg zu Google Play führt über zwei parallele Spuren: den harten Ausbau des Backends (Postgres, Token-Auth, Objektspeicher) und den Neuaufbau der Oberfläche in Compose mit unveränderten API-Verträgen. Beides ist hier dokumentiert und in überprüfbaren Schritten hinterlegt.</p>
+</div>
+
+
+
+</body></html>

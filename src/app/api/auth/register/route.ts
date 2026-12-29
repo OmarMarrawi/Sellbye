@@ -3,11 +3,13 @@ import { db } from "@/lib/db";
 import { z } from "zod";
 import {
   SESSION_COOKIE,
-  SESSION_COOKIE_OPTIONS,
   SESSION_TTL_MS,
   createSessionToken,
   hashPassword,
+  sessionCookieOptions,
 } from "@/lib/auth";
+import { enforceRateLimit } from "@/lib/http";
+import { ACTIVE_COUNTRY_NAMES } from "@/lib/cities";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +23,8 @@ const RegisterSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const limited = enforceRateLimit(req, "register", 20, 10 * 60_000);
+  if (limited) return limited;
   try {
     const parsed = RegisterSchema.safeParse(await req.json().catch(() => ({})));
     if (!parsed.success) {
@@ -28,6 +32,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: first }, { status: 400 });
     }
     const { name, email, password, city, country, language } = parsed.data;
+    if (country && !(ACTIVE_COUNTRY_NAMES as readonly string[]).includes(country)) {
+      return NextResponse.json({ error: "unsupported_country" }, { status: 400 });
+    }
 
     const existing = await db.user.findUnique({ where: { email } });
     if (existing) {
@@ -41,10 +48,11 @@ export async function POST(req: NextRequest) {
         passwordHash: hashPassword(password),
         city: city ?? "",
         country: country ?? "",
-        language: language ?? "en",
+        language: language ?? "de",
       },
     });
 
+    const token = createSessionToken(user.id);
     const res = NextResponse.json(
       {
         user: {
@@ -57,14 +65,14 @@ export async function POST(req: NextRequest) {
           isDemoSeller: user.isDemoSeller,
           createdAt: user.createdAt.toISOString(),
         },
+        token,
       },
       { status: 201 },
     );
-    res.cookies.set(
-      SESSION_COOKIE,
-      createSessionToken(user.id),
-      { ...SESSION_COOKIE_OPTIONS, maxAge: SESSION_TTL_MS / 1000 },
-    );
+    res.cookies.set(SESSION_COOKIE, token, {
+      ...sessionCookieOptions(req),
+      maxAge: SESSION_TTL_MS / 1000,
+    });
     return res;
   } catch (error) {
     console.error("POST /api/auth/register failed", error);

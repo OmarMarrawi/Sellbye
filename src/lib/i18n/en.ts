@@ -6,6 +6,8 @@
 export const en = {
   /* ------------------------------ common ------------------------------ */
   "common.save": "Save",
+  "nav.mainAria": "Main navigation",
+  "gold.loadingAria": "Loading gold price",
   "common.cancel": "Cancel",
   "common.close": "Close",
   "common.loading": "Loading...",
@@ -24,8 +26,8 @@ export const en = {
   "nav.postAd": "Post a new ad",
 
   /* ------------------------------- header ------------------------------ */
-  "header.searchPlaceholder": "Search ads or cities - bikes, iPhones, Berlin...",
-  "header.searchPlaceholderMobile": "Search ads or cities...",
+  "header.searchPlaceholder": "Cities, cars, laptops, smartphones ......",
+  "header.searchPlaceholderMobile": "Cities, cars, laptops ...",
   "header.back": "Go back",
   "header.themeToggle": "Toggle dark mode",
   "header.language": "Language",
@@ -33,12 +35,12 @@ export const en = {
 
   /* --------------------------- location picker -------------------------- */
   "location.aria": "Choose location",
-  "location.title": "Choose your location",
-  "location.worldwide": "Worldwide",
+  "location.title": "Choose your country or city",
+  "location.worldwide": "Syria & Germany",
   "location.allOfCountry": "All of {country}",
-  "location.searchPlaceholder": "Search country or city...",
+  "location.searchPlaceholder": "Search for a city in Syria or Germany...",
   "location.noResults": "No match found",
-  "location.showingAll": "All countries - Middle East first",
+  "location.showingAll": "All listings from Syria & Germany",
   "region.middleEast": "Middle East",
   "region.europe": "Europe",
   "region.americas": "Americas",
@@ -46,7 +48,7 @@ export const en = {
   "region.africa": "Africa",
 
   /* ------------------------------ currency ------------------------------ */
-  "currency.label": "Display currency",
+  "currency.label": "Currency",
   "currency.aria": "Choose currency",
 
   /* ---------------------------- profile menu ---------------------------- */
@@ -73,6 +75,8 @@ export const en = {
   "gold.karat24": "24 Karat",
   "gold.footerNote": "1 gram · 24h change",
   "gold.refreshAria": "Refresh gold price",
+  "gold.pill": "Gold",
+  "gold.pillAria": "Gold price 1 gram: 21 karat {k21}, 24 karat {k24}. Open details",
 
   /* ---------------------------- syp dropdown ---------------------------- */
   "syp.title": "Dollar ⇄ Lira (SYP)",
@@ -80,12 +84,16 @@ export const en = {
   "syp.stale": "Approximate reference rate (live source offline)",
   "syp.unavailable": "Rate unavailable",
   "syp.refreshAria": "Refresh dollar lira rate",
+  "syp.loadingAria": "Loading dollar lira rate",
+  "syp.pillAria": "Dollar to Syrian lira: 1 dollar = {rate} lira. Open details",
+  "syp.oneDollar": "$1",
+  "syp.lira": "SYP",
 
   /* -------------------------------- home -------------------------------- */
-  "home.heroTitle": "Great finds, all over the world",
+  "home.heroTitle": "Great finds, all over Syria and Germany",
   "home.browsingNear": "Browsing near {place}",
   "home.browsingIn": "Browsing in {place}",
-  "home.browsingWorldwide": "Browsing worldwide - pick a country or city for local ads",
+  "home.browsingWorldwide": "Browsing Syria and Germany - pick a country or city for local ads",
   "home.topPicks": "Top picks",
   "home.freshAds": "Fresh ads near you",
   "home.adsCount": "{count} ads",
@@ -96,6 +104,7 @@ export const en = {
   /* ---------------------------- listing card ---------------------------- */
   "card.topAd": "Top ad",
   "card.sold": "Sold",
+  "card.available": "Available",
   "card.free": "Free",
   "card.swap": "Swap",
   "card.addFavorite": "Add to favorites",
@@ -104,6 +113,9 @@ export const en = {
   /* ----------------------------- search view ---------------------------- */
   "search.filters": "Filters",
   "search.category": "Category",
+  "tree.expand": "Expand category",
+  "tree.collapse": "Collapse category",
+  "tree.hint": "Click a category to expand its subcategories – a second click selects it. The tree stays open.",
   "search.allCategories": "All categories",
   "search.condition": "Condition",
   "search.priceRange": "Price range",
@@ -114,10 +126,9 @@ export const en = {
   "search.searching": "Searching...",
   "search.results": "{count} results",
   "search.inCity": "in {place}",
-  "search.worldwideSuffix": "worldwide",
+  "search.worldwideSuffix": "in Syria & Germany",
   "search.noResults": "No ads match your search",
-  "search.noResultsHint":
-    "Try a different keyword, widen the price range, or switch the location to Worldwide.",
+  "search.noResultsHint": "Try a different keyword, widen the price range, or switch the location to Syria & Germany.",
   "search.resetFilters": "Reset filters",
   "search.sort.newest": "Newest first",
   "search.sort.priceAsc": "Price: low to high",
@@ -132,7 +143,7 @@ export const en = {
   "auth.loginTitle": "Welcome back",
   "auth.loginSubtitle": "Log in to Sellbye to manage your ads and chats.",
   "auth.registerTitle": "Create your account",
-  "auth.registerSubtitle": "Join Sellbye - buy and sell all over the world.",
+  "auth.registerSubtitle": "Join Sellbye - buy and sell in Syria and Germany.",
   "auth.email": "Email",
   "auth.password": "Password",
   "auth.name": "Name",
@@ -187,9 +198,16 @@ export const en = {
   "footer.why3": "AI price suggestions & instant seller replies",
   "footer.why4": "Favorites synced in realtime",
   "footer.copyright": "© {year} Sellbye - a demo marketplace app.",
+  "footer.marketSyriaGermany": "Marketplace for Syria & Germany",
+  "footer.badgeSafe": "Safe meeting spots",
+  "footer.currencyLabel": "Currencies",
+  "footer.bottomNote": "Sellbye – buy, sell, chat. At home in Syria and Germany.",
+  "footer.cta": "Post an ad",
 
   /* ----------------------------- categories ------------------------------ */
   "category.electronics": "Electronics",
+  "category.refrigerators": "Refrigerators & Freezers",
+  "category.washing-machines": "Washing Machines & Dryers",
   "category.computers": "Computers",
   "category.vehicles": "Vehicles",
   "category.bicycles": "Bicycles",
@@ -201,6 +219,15 @@ export const en = {
   "category.sports": "Sports & Leisure",
   "category.pets": "Pets",
   "category.free": "Free & Swap",
+  "category.diy-tools": "DIY & Tools",
+  "category.kitchen-dining": "Kitchen & Dining",
+  "category.animals": "Animals",
+  "category.phones-tablets": "Phones & Tablets",
+  "category.agriculture": "Farming & Garden",
+  "category.food": "Food & Drink",
+  "category.services": "Services",
+  "category.property": "Property",
+  "category.lessons": "Lessons & Courses",
 
   /* ----------------------------- price types ------------------------------ */
   "pricetype.fixed": "Fixed price",
@@ -229,6 +256,8 @@ export const en = {
   "detail.posted": "Posted",
   "detail.adId": "Ad ID",
   "detail.photoAria": "Photo {n}",
+  "detail.openPhoto": "Open photo",
+  "detail.photoViewer": "Photo viewer",
   "detail.fixedPrice": "Fixed price",
   "detail.negotiableHint": "Price negotiable - make an offer in chat",
   "detail.givenFree": "Given away for free",
@@ -256,7 +285,7 @@ export const en = {
 
   /* ------------------------------ post ad view ---------------------------- */
   "postad.title": "Post your ad",
-  "postad.subtitle": "Reach buyers in {cities}+ cities worldwide. It takes less than a minute.",
+  "postad.subtitle": "Reach buyers in {cities} cities in Syria and Germany. It takes less than a minute.",
   "postad.photos": "Photos",
   "postad.photosHint": "Up to {max} photos. Good photos sell faster.",
   "postad.addPhoto": "Add photo",
@@ -278,6 +307,7 @@ export const en = {
   "postad.shipping": "Shipping / delivery possible (not pickup only)",
   "postad.city": "City",
   "postad.cityPlaceholder": "e.g. Berlin",
+  "postad.chooseCountryFirst": "Choose a country first",
   "postad.country": "Country",
   "postad.chooseCountry": "Choose a country",
   "postad.cancel": "Cancel",
@@ -294,6 +324,10 @@ export const en = {
   "postad.toast.priceInvalid": "Please set a valid price.",
   "postad.toast.live": "Your ad is live!",
   "postad.toast.publishError": "Could not publish the ad.",
+  "postad.editTitle": "Edit listing",
+  "postad.editSubtitle": "Change title, price, photos or category – the listing stays online.",
+  "postad.saveChanges": "Save changes",
+  "postad.toast.updated": "Changes saved!",
 
   /* ------------------------------ my ads view ----------------------------- */
   "myads.title": "My ads",
@@ -305,6 +339,8 @@ export const en = {
   "myads.active": "Active",
   "myads.activate": "Activate",
   "myads.deleteAria": "Delete ad",
+  "myads.edit": "Edit",
+  "myads.editAria": "Edit listing",
   "myads.deleteTitle": "Delete this ad?",
   "myads.deleteDesc": "“{title}” will be removed from the marketplace. This cannot be undone.",
   "myads.keep": "Keep ad",

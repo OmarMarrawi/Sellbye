@@ -6,6 +6,8 @@ import type { Dict } from "./en";
 export const ar: Dict = {
   /* ------------------------------ common ------------------------------ */
   "common.save": "حفظ",
+  "nav.mainAria": "التنقل الرئيسي",
+  "gold.loadingAria": "جارٍ تحميل سعر الذهب",
   "common.cancel": "إلغاء",
   "common.close": "إغلاق",
   "common.loading": "جارٍ التحميل...",
@@ -24,8 +26,8 @@ export const ar: Dict = {
   "nav.postAd": "نشر إعلان جديد",
 
   /* ------------------------------- header ------------------------------ */
-  "header.searchPlaceholder": "ابحث عن إعلانات أو مدن - دراجات، آيفونات، برلين...",
-  "header.searchPlaceholderMobile": "ابحث عن إعلانات أو مدن...",
+  "header.searchPlaceholder": "مدن، سيارات، لابتوبات، هواتف ذكية ......",
+  "header.searchPlaceholderMobile": "مدن، سيارات، لابتوبات ...",
   "header.back": "الرجوع",
   "header.themeToggle": "تبديل الوضع الداكن",
   "header.language": "اللغة",
@@ -33,12 +35,12 @@ export const ar: Dict = {
 
   /* --------------------------- location picker -------------------------- */
   "location.aria": "اختيار الموقع",
-  "location.title": "اختر موقعك",
-  "location.worldwide": "عالمي",
+  "location.title": "اختر بلدك أو مدينتك",
+  "location.worldwide": "سوريا وألمانيا",
   "location.allOfCountry": "كل {country}",
-  "location.searchPlaceholder": "ابحث عن بلد أو مدينة...",
+  "location.searchPlaceholder": "ابحث عن مدينة في سوريا أو ألمانيا...",
   "location.noResults": "لا توجد نتائج مطابقة",
-  "location.showingAll": "جميع الدول - الشرق الأوسط أولاً",
+  "location.showingAll": "جميع الإعلانات من سوريا وألمانيا",
   "region.middleEast": "الشرق الأوسط",
   "region.europe": "أوروبا",
   "region.americas": "الأمريكتان",
@@ -46,7 +48,7 @@ export const ar: Dict = {
   "region.africa": "أفريقيا",
 
   /* ------------------------------ currency ------------------------------ */
-  "currency.label": "عملة العرض",
+  "currency.label": "العملة",
   "currency.aria": "اختيار العملة",
 
   /* ---------------------------- profile menu ---------------------------- */
@@ -73,6 +75,8 @@ export const ar: Dict = {
   "gold.karat24": "عيار 24",
   "gold.footerNote": "غرام واحد · التغير خلال 24 ساعة",
   "gold.refreshAria": "تحديث سعر الذهب",
+  "gold.pill": "الذهب",
+  "gold.pillAria": "سعر الذهب للغرام: عيار 21 {k21}، عيار 24 {k24}. افتح التفاصيل",
 
   /* ---------------------------- syp dropdown ---------------------------- */
   "syp.title": "دولار ⇄ ليرة (SYP)",
@@ -80,12 +84,16 @@ export const ar: Dict = {
   "syp.stale": "سعر مرجعي تقريبي (المصدر المباشر غير متصل)",
   "syp.unavailable": "السعر غير متوفر",
   "syp.refreshAria": "تحديث سعر الدولار مقابل الليرة",
+  "syp.loadingAria": "جارٍ تحميل سعر الدولار بالليرة",
+  "syp.pillAria": "سعر الدولار بالليرة السورية: 1 دولار = {rate} ليرة. افتح التفاصيل",
+  "syp.oneDollar": "1 دولار",
+  "syp.lira": "ل.س",
 
   /* -------------------------------- home -------------------------------- */
-  "home.heroTitle": "اكتشافات رائعة في جميع أنحاء العالم",
+  "home.heroTitle": "اكتشافات رائعة في جميع أنحاء سوريا وألمانيا",
   "home.browsingNear": "تتصفح بالقرب من {place}",
   "home.browsingIn": "تتصفح في {place}",
-  "home.browsingWorldwide": "تتصفح عالمياً - اختر بلداً أو مدينة للإعلانات المحلية",
+  "home.browsingWorldwide": "تتصفح في سوريا وألمانيا - اختر بلداً أو مدينة للإعلانات المحلية",
   "home.topPicks": "أفضل الاختيارات",
   "home.freshAds": "إعلانات جديدة بالقرب منك",
   "home.adsCount": "{count} إعلان",
@@ -96,6 +104,7 @@ export const ar: Dict = {
   /* ---------------------------- listing card ---------------------------- */
   "card.topAd": "إعلان مميز",
   "card.sold": "تم البيع",
+  "card.available": "متوفر",
   "card.free": "مجاناً",
   "card.swap": "مقايضة",
   "card.addFavorite": "إضافة إلى المفضلة",
@@ -104,6 +113,9 @@ export const ar: Dict = {
   /* ----------------------------- search view ---------------------------- */
   "search.filters": "التصفية",
   "search.category": "الفئة",
+  "tree.expand": "توسيع الفئة",
+  "tree.collapse": "طي الفئة",
+  "tree.hint": "اضغط على فئة لفتح فئاتها الفرعية - والضغطة الثانية تختارها. تبقى القائمة مفتوحة.",
   "search.allCategories": "جميع الفئات",
   "search.condition": "الحالة",
   "search.priceRange": "نطاق السعر",
@@ -114,10 +126,9 @@ export const ar: Dict = {
   "search.searching": "جارٍ البحث...",
   "search.results": "{count} نتيجة",
   "search.inCity": "في {place}",
-  "search.worldwideSuffix": "عالمياً",
+  "search.worldwideSuffix": "في سوريا وألمانيا",
   "search.noResults": "لا توجد إعلانات تطابق بحثك",
-  "search.noResultsHint":
-    "جرّب كلمة مفتاحية مختلفة، أو وسّع نطاق السعر، أو بدّل الموقع إلى «عالمي».",
+  "search.noResultsHint": "جرّب كلمة مفتاحية مختلفة، أو وسّع نطاق السعر، أو بدّل الموقع إلى «سوريا وألمانيا».",
   "search.resetFilters": "إعادة تعيين التصفية",
   "search.sort.newest": "الأحدث أولاً",
   "search.sort.priceAsc": "السعر: من الأقل إلى الأعلى",
@@ -132,7 +143,7 @@ export const ar: Dict = {
   "auth.loginTitle": "مرحباً بعودتك",
   "auth.loginSubtitle": "سجّل الدخول إلى Sellbye لإدارة إعلاناتك ومحادثاتك.",
   "auth.registerTitle": "أنشئ حسابك",
-  "auth.registerSubtitle": "انضم إلى Sellbye - اشترِ وبِع في كل أنحاء العالم.",
+  "auth.registerSubtitle": "انضم إلى Sellbye - اشترِ وبِع في سوريا وألمانيا.",
   "auth.email": "البريد الإلكتروني",
   "auth.password": "كلمة المرور",
   "auth.name": "الاسم",
@@ -179,17 +190,24 @@ export const ar: Dict = {
 
   /* ------------------------------- footer -------------------------------- */
   "footer.tagline":
-    "سوق الإعلانات المبوبة المصمم للعالم بأسره. انشر إعلاناً في ثوانٍ، واكتشف كنوزاً خفية عبر القارات، وتحدث مع البائعين في الوقت الفعلي.",
-  "footer.categories": "الفئات الشائعة",
+    "إعلانات مبوبة كما يجب أن تكون: انشر إعلانك في أقل من دقيقة، اقتراح سعر بالذكاء الاصطناعي، ومحادثة مباشرة مع البائع - في سوريا وألمانيا.",
+  "footer.categories": "الفئات",
   "footer.why": "لماذا Sellbye",
-  "footer.why1": "انتشار عالمي - من برلين إلى دمشق",
+  "footer.why1": "إعلانات محلية من سوريا وألمانيا",
   "footer.why2": "نصائح لقاء آمنة على كل إعلان",
-  "footer.why3": "اقتراحات أسعار بالذكاء الاصطناعي وردود فورية من البائعين",
+  "footer.why3": "اقتراح سعر بالذكاء الاصطناعي وردود سريعة",
   "footer.why4": "المفضلة متزامنة في الوقت الفعلي",
-  "footer.copyright": "© {year} Sellbye - تطبيق سوق تجريبي.",
+  "footer.copyright": "© {year} Sellbye. جميع الحقوق محفوظة.",
+  "footer.marketSyriaGermany": "سوق سوريا وألمانيا",
+  "footer.badgeSafe": "لقاءات آمنة",
+  "footer.currencyLabel": "العملات",
+  "footer.bottomNote": "Sellbye – اشترِ، بِع، تواصل. في سوريا وألمانيا.",
+  "footer.cta": "أضف إعلانك",
 
   /* ----------------------------- categories ------------------------------ */
   "category.electronics": "إلكترونيات",
+  "category.refrigerators": "ثلاجات ومجمدات",
+  "category.washing-machines": "غسالات ومجففات",
   "category.computers": "كمبيوترات",
   "category.vehicles": "مركبات",
   "category.bicycles": "دراجات هوائية",
@@ -201,6 +219,15 @@ export const ar: Dict = {
   "category.sports": "رياضة وترفيه",
   "category.pets": "حيوانات أليفة",
   "category.free": "مجاناً ومقايضة",
+  "category.diy-tools": "أعمال يدوية وأدوات",
+  "category.kitchen-dining": "المطبخ والسفرة",
+  "category.animals": "حيوانات",
+  "category.phones-tablets": "الهواتف والأجهزة اللوحية",
+  "category.agriculture": "الزراعة والبستنة",
+  "category.food": "أطعمة ومشروبات",
+  "category.services": "خدمات",
+  "category.property": "عقارات",
+  "category.lessons": "دورات ودروس",
 
   /* ----------------------------- price types ------------------------------ */
   "pricetype.fixed": "سعر ثابت",
@@ -209,7 +236,7 @@ export const ar: Dict = {
   "pricetype.swap": "مقايضة",
 
   /* ------------------------------- app shell ------------------------------ */
-  "app.loading": "جارٍ تحميل السوق...",
+  "app.loading": "جارٍ تحميل Sellbye...",
   "app.errorTitle": "لا يمكن الوصول إلى السوق.",
   "app.errorHint": "تحقق من اتصالك وأعد تحميل الصفحة.",
   "app.reload": "إعادة التحميل",
@@ -229,6 +256,8 @@ export const ar: Dict = {
   "detail.posted": "تاريخ النشر",
   "detail.adId": "رقم الإعلان",
   "detail.photoAria": "صورة {n}",
+  "detail.openPhoto": "فتح الصورة",
+  "detail.photoViewer": "عارض الصور",
   "detail.fixedPrice": "سعر ثابت",
   "detail.negotiableHint": "السعر قابل للتفاوض - قدّم عرضك في المحادثة",
   "detail.givenFree": "يُهدى مجاناً",
@@ -256,7 +285,7 @@ export const ar: Dict = {
 
   /* ------------------------------ post ad view ---------------------------- */
   "postad.title": "انشر إعلانك",
-  "postad.subtitle": "اوصل إلى مشترين في أكثر من {cities} مدينة حول العالم. يستغرق أقل من دقيقة.",
+  "postad.subtitle": "اوصل إلى مشترين في {cities} مدينة في سوريا وألمانيا. يستغرق أقل من دقيقة.",
   "postad.photos": "الصور",
   "postad.photosHint": "حتى {max} صور. الصور الجيدة تبيع أسرع.",
   "postad.addPhoto": "إضافة صورة",
@@ -278,6 +307,7 @@ export const ar: Dict = {
   "postad.shipping": "الشحن / التوصيل ممكن (ليس استلاماً فقط)",
   "postad.city": "المدينة",
   "postad.cityPlaceholder": "مثال: دمشق",
+  "postad.chooseCountryFirst": "اختر البلد أولاً",
   "postad.country": "البلد",
   "postad.chooseCountry": "اختر بلداً",
   "postad.cancel": "إلغاء",
@@ -294,6 +324,10 @@ export const ar: Dict = {
   "postad.toast.priceInvalid": "يرجى تحديد سعر صالح.",
   "postad.toast.live": "إعلانك متاح الآن!",
   "postad.toast.publishError": "تعذّر نشر الإعلان.",
+  "postad.editTitle": "تعديل الإعلان",
+  "postad.editSubtitle": "عدّل العنوان أو السعر أو الصور أو الفئة - يبقى الإعلان منشوراً.",
+  "postad.saveChanges": "حفظ التعديلات",
+  "postad.toast.updated": "تم حفظ التعديلات!",
 
   /* ------------------------------ my ads view ----------------------------- */
   "myads.title": "إعلاناتي",
@@ -305,6 +339,8 @@ export const ar: Dict = {
   "myads.active": "نشط",
   "myads.activate": "إعادة التنشيط",
   "myads.deleteAria": "حذف الإعلان",
+  "myads.edit": "تعديل",
+  "myads.editAria": "تعديل الإعلان",
   "myads.deleteTitle": "حذف هذا الإعلان؟",
   "myads.deleteDesc": "سيُزال الإعلان «{title}» من السوق. لا يمكن التراجع عن هذا الإجراء.",
   "myads.keep": "الاحتفاظ بالإعلان",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Camera,
   ImagePlus,
@@ -11,10 +11,23 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAppStore } from "@/store/app-store";
-import { useCategories, useCreateListing, useSuggestPrice } from "@/hooks/use-marketplace";
-import { useT, useCategoryName, useConditionLabel } from "@/hooks/use-i18n";
+import {
+  useCategories,
+  useCreateListing,
+  useListing,
+  useSuggestPrice,
+  useUpdateListing,
+} from "@/hooks/use-marketplace";
+import { CategoryTreePicker } from "../category-tree-picker";
+import {
+  useT,
+  useCategoryName,
+  useCategoryOptions,
+  useConditionLabel,
+} from "@/hooks/use-i18n";
 import { CURRENCIES, CURRENCY_SYMBOLS, formatPrice } from "@/lib/currency";
-import { findCity, GLOBAL_CITIES, COUNTRIES } from "@/lib/cities";
+import { citiesOf, findCity, ACTIVE_CITIES, ACTIVE_COUNTRIES } from "@/lib/cities";
+import { cityName, countryName } from "@/lib/place-names";
 import { MAX_AD_IMAGES, fileToResizedDataUrl } from "@/lib/image";
 import type { Condition, Currency, PriceType } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -40,13 +53,20 @@ export function PostAdView() {
     currency: preferredCurrency,
     location,
     locationCountry,
+    language,
     navigate,
   } = useAppStore();
   const t = useT();
   const categoryName = useCategoryName();
   const conditionLabel = useConditionLabel();
   const { data: categories } = useCategories();
+  const categoryOptions = useCategoryOptions(categories);
+
+  const editId = useAppStore((s) => s.route.editListingId);
+  const isEdit = Boolean(editId);
+
   const createListing = useCreateListing();
+  const updateListing = useUpdateListing();
   const suggestPrice = useSuggestPrice();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -65,8 +85,29 @@ export function PostAdView() {
   const [aiHint, setAiHint] = useState<{ min: number; max: number; source: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
+  /* In edit mode the listing is loaded first and its current values fill the
+     form once. The ref guards against re-filling after the user has typed. */
+  const { data: editData } = useListing(editId, userId ?? null);
+  const editListing = editData?.listing;
+  const filledRef = useRef(false);
+  useEffect(() => {
+    if (!isEdit || !editListing || filledRef.current) return;
+    filledRef.current = true;
+    setTitle(editListing.title);
+    setDescription(editListing.description);
+    setCategorySlug(editListing.category.path || editListing.category.slug);
+    setCondition(editListing.condition);
+    setPriceType(editListing.priceType);
+    setPrice(String(editListing.price));
+    setCurrency(editListing.currency);
+    setCity(editListing.city);
+    setCountry(editListing.country);
+    setImages(editListing.images);
+    setDelivery(editListing.delivery);
+  }, [isEdit, editListing]);
+
   const noPrice = priceType === "free" || priceType === "swap";
-  const selectedCategory = (categories ?? []).find((c) => c.slug === categorySlug);
+  const selectedCategory = categoryOptions.find((o) => o.value === categorySlug)?.node;
 
   const onPickImages = async (files: FileList | null) => {
     if (!files?.length) return;
@@ -87,8 +128,22 @@ export function PostAdView() {
     }
   };
 
+  /* City and country are linked: the city list only ever shows the cities of
+     the chosen country, and changing the country drops a city that does not
+     belong to it. */
+  const cityOptions = useMemo(() => citiesOf(country), [country]);
+
+  const onCountryChange = (value: string) => {
+    setCountry(value);
+    if (city && !citiesOf(value).includes(city)) setCity("");
+    const match = findCity(city);
+    if (match && match.country === value) setCurrency(match.currency);
+  };
+
   const onCityChange = (value: string) => {
     setCity(value);
+    // Only an exact known city switches the country; free text is allowed
+    // (a village that is not in the list) and keeps the chosen country.
     const match = findCity(value);
     if (match) {
       setCountry(match.country);
@@ -102,7 +157,7 @@ export function PostAdView() {
       const s = await suggestPrice.mutateAsync({
         title,
         categorySlug: selectedCategory.slug,
-        categoryName: selectedCategory.name,
+        categoryName: categoryName(selectedCategory.slug, selectedCategory.name, selectedCategory.names),
         condition,
         currency,
         description,
@@ -128,8 +183,7 @@ export function PostAdView() {
 
     setSubmitting(true);
     try {
-      const res = await createListing.mutateAsync({
-        userId,
+      const payload = {
         title: title.trim(),
         description: description.trim(),
         price: noPrice ? 0 : Number(price),
@@ -141,9 +195,16 @@ export function PostAdView() {
         country: country.trim(),
         images,
         delivery,
-      });
-      toast.success(t("postad.toast.live"));
-      navigate({ view: "detail", listingId: res.listing.id });
+      };
+      if (isEdit && editId) {
+        const res = await updateListing.mutateAsync({ id: editId, userId, patch: payload });
+        toast.success(t("postad.toast.updated"));
+        navigate({ view: "detail", listingId: res.listing.id });
+      } else {
+        const res = await createListing.mutateAsync({ userId, ...payload });
+        toast.success(t("postad.toast.live"));
+        navigate({ view: "detail", listingId: res.listing.id });
+      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : t("postad.toast.publishError"));
     } finally {
@@ -154,9 +215,13 @@ export function PostAdView() {
   return (
     <div className="mx-auto w-full max-w-3xl px-3 py-5 sm:px-4 sm:py-6">
       <div className="mb-5">
-        <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">{t("postad.title")}</h1>
+        <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
+          {isEdit ? t("postad.editTitle") : t("postad.title")}
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {t("postad.subtitle", { cities: GLOBAL_CITIES.length })}
+          {isEdit
+            ? t("postad.editSubtitle")
+            : t("postad.subtitle", { cities: ACTIVE_CITIES.length })}
         </p>
       </div>
 
@@ -252,18 +317,16 @@ export function PostAdView() {
         <section className="grid gap-4 rounded-xl border bg-card p-4 sm:grid-cols-2 sm:p-5">
           <div className="space-y-1.5">
             <Label className="text-sm font-semibold">{t("postad.category")}</Label>
-            <Select value={categorySlug} onValueChange={setCategorySlug}>
-              <SelectTrigger className="w-full rounded-lg">
-                <SelectValue placeholder={t("postad.chooseCategory")} />
-              </SelectTrigger>
-              <SelectContent>
-                {(categories ?? []).map((c) => (
-                  <SelectItem key={c.slug} value={c.slug}>
-                    {categoryName(c.slug, c.name)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <CategoryTreePicker
+              categories={categories}
+              value={categorySlug}
+              onSelect={setCategorySlug}
+              placeholder={t("postad.chooseCategory")}
+              emptyLabel={t("postad.chooseCategory")}
+              expandLabel={t("tree.expand")}
+              collapseLabel={t("tree.collapse")}
+              hint={t("tree.hint")}
+            />
           </div>
           <div className="space-y-1.5">
             <Label className="text-sm font-semibold">{t("postad.condition")}</Label>
@@ -344,7 +407,7 @@ export function PostAdView() {
                       <SelectContent>
                         {CURRENCIES.map((c) => (
                           <SelectItem key={c} value={c}>
-                            {CURRENCY_SYMBOLS[c]} {c}
+                            {c} {CURRENCY_SYMBOLS[c]}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -377,31 +440,55 @@ export function PostAdView() {
               <MapPin className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-primary" />
               <Input
                 id="ad-city"
-                list="global-cities"
+                list="country-cities"
                 value={city}
                 onChange={(e) => onCityChange(e.target.value)}
-                placeholder={t("postad.cityPlaceholder")}
+                placeholder={country ? t("postad.cityPlaceholder") : t("postad.chooseCountryFirst")}
+                disabled={!country}
                 className="rounded-lg ps-9"
               />
-              <datalist id="global-cities">
-                {GLOBAL_CITIES.map((c) => (
-                  <option key={`${c.country}-${c.city}`} value={c.city}>
-                    {c.country}
-                  </option>
+              <datalist id="country-cities">
+                {cityOptions.map((c) => (
+                  <option key={`${country}-${c}`} value={c} />
                 ))}
               </datalist>
             </div>
+            {/* The cities of the chosen country, visible without opening a
+                native suggestion list (which differs per browser and stays
+                empty until you type). */}
+            {country && cityOptions.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {cityOptions.map((c) => {
+                  const active = city === c;
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => onCityChange(c)}
+                      className={cn(
+                        "press rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+                        active
+                          ? "border-primary/40 bg-primary/10 text-primary"
+                          : "border-border bg-muted/40 text-muted-foreground hover:border-primary/30 hover:text-foreground",
+                      )}
+                    >
+                      {cityName(c, language)}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
           </div>
           <div className="space-y-1.5">
             <Label className="text-sm font-semibold">{t("postad.country")}</Label>
-            <Select value={country} onValueChange={setCountry}>
+            <Select value={country} onValueChange={onCountryChange}>
               <SelectTrigger className="w-full rounded-lg">
                 <SelectValue placeholder={t("postad.chooseCountry")} />
               </SelectTrigger>
               <SelectContent>
-                {COUNTRIES.map((c) => (
-                  <SelectItem key={c} value={c}>
-                    {c}
+                {ACTIVE_COUNTRIES.map((c) => (
+                  <SelectItem key={c.name} value={c.name}>
+                    {countryName(c.name, language)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -413,7 +500,11 @@ export function PostAdView() {
           <Button
             type="button"
             variant="ghost"
-            onClick={() => navigate({ view: "home" })}
+            onClick={() =>
+              isEdit && editId
+                ? navigate({ view: "detail", listingId: editId })
+                : navigate({ view: "home" })
+            }
             className="rounded-full"
           >
             {t("postad.cancel")}
@@ -421,16 +512,17 @@ export function PostAdView() {
           <Button
             type="submit"
             size="lg"
-            disabled={submitting || createListing.isPending}
+            disabled={submitting || createListing.isPending || updateListing.isPending}
             className="min-w-40 rounded-full font-semibold"
           >
-            {submitting || createListing.isPending ? (
+            {submitting || createListing.isPending || updateListing.isPending ? (
               <>
                 <Loader2 className="size-4 animate-spin" /> {t("postad.publishing")}
               </>
             ) : (
               <>
-                <Camera className="size-4.5" /> {t("postad.publish")}
+                <Camera className="size-4.5" />{" "}
+                {isEdit ? t("postad.saveChanges") : t("postad.publish")}
               </>
             )}
           </Button>

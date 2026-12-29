@@ -46,7 +46,6 @@ local-*
 *.log
 dev.log
 dev.out.log
-test
 prompt
 
 server.log
@@ -56,14 +55,26 @@ server.log
 tool-results/
 .zscripts/
 download/
-tests/
 examples/
 Caddyfile
 agent-ctx/
 *.pid
 
-# sqlite sidecar files
-db/*.db-journal
-db/*.db-wal
-db/*.db-shm
+# uploaded listing images (runtime data)
+/uploads/
+
+# runtime SQLite database (contains user data; bootstrap with `bun run db:push`)
+/db/*.db
+/db/*.db-*
+/prisma/db/
 public/*.zip
+
+# local release/preview artifacts (not part of source)
+/sellbye-v*.apk
+/sellbye-v*.aab
+/redesign-preview-*.png
+/production-home.png
+/cat-tree-data.json
+/cat-tree-preview.html
+/categories-de.txt
+/category-tree-localized.md

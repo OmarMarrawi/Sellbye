@@ -181,6 +181,31 @@ export function useSetListingStatus() {
   });
 }
 
+/** Edit a listing: the same fields as creating one, plus the listing id. */
+export function useUpdateListing() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      userId,
+      patch,
+    }: {
+      id: string;
+      userId: string;
+      patch: Omit<CreateListingInput, "userId">;
+    }) =>
+      api<{ listing: ListingDTO }>(`/api/listings/${id}`, {
+        method: "PATCH",
+        json: { userId, ...patch },
+      }),
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ["listings"] });
+      queryClient.invalidateQueries({ queryKey: ["listing", res.listing.id] });
+      queryClient.invalidateQueries({ queryKey: ["favorites"] });
+    },
+  });
+}
+
 export function useDeleteListing() {
   const queryClient = useQueryClient();
   return useMutation({

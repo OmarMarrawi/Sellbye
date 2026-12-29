@@ -1,18 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { mapConversation } from "@/lib/chat-service";
+import { resolveActor } from "@/lib/auth";
+import { enforceRateLimit } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
 
 type Params = { params: Promise<{ id: string }> };
 
 export async function GET(req: NextRequest, { params }: Params) {
+  const limited = enforceRateLimit(req, "conversation-read", 600, 60_000);
+  if (limited) return limited;
   try {
     const { id } = await params;
-    const viewerId = req.nextUrl.searchParams.get("viewerId");
-    if (!viewerId) {
-      return NextResponse.json({ error: "viewerId required" }, { status: 400 });
+    const actor = resolveActor(req, req.nextUrl.searchParams.get("viewerId"));
+    if (!actor.ok) {
+      return NextResponse.json({ error: actor.error }, { status: actor.status });
     }
+    const viewerId = actor.userId;
 
     const conv = await db.conversation.findUnique({
       where: { id },

@@ -1,4 +1,4 @@
-export type Currency = "EUR" | "USD" | "GBP";
+export type Currency = "EUR" | "USD" | "GBP" | "SYP";
 
 export type PriceType = "fixed" | "negotiable" | "free" | "swap";
 
@@ -8,7 +8,7 @@ export type ListingStatus = "active" | "sold" | "deleted";
 
 export type SortOption = "newest" | "price_asc" | "price_desc" | "popular";
 
-export type Lang = "en" | "de" | "ar" | "tr" | "fr" | "es";
+export type Lang = "ar" | "de";
 
 export interface UserDTO {
   id: string;
@@ -23,10 +23,20 @@ export interface UserDTO {
 
 export interface CategoryDTO {
   id: string;
+  /** Slug stored on the Category row, e.g. "fashion" or "fashion/women/shoes". */
   slug: string;
+  /** English name (fallback when a language has no translation). */
   name: string;
+  /** Localized names keyed by language code: { en, de, ar }. */
+  names: Record<string, string>;
   icon: string;
+  /** Full slug path from the top level, e.g. "fashion/women/shoes". */
+  path: string;
+  /** 1 = top level, 2 = subcategory, 3 = leaf. */
+  depth: number;
+  /** Number of active listings in this node and its descendants. */
   count: number;
+  children: CategoryDTO[];
 }
 
 export interface CategoryRefDTO {
@@ -34,6 +44,10 @@ export interface CategoryRefDTO {
   slug: string;
   name: string;
   icon: string;
+  /** Full slug path from the top level, e.g. "fashion/women/shoes". */
+  path: string;
+  /** 1 = top level, 2 = subcategory, 3 = leaf. */
+  depth: number;
 }
 
 export interface SellerDTO {

@@ -3,11 +3,12 @@ import { db } from "@/lib/db";
 import { z } from "zod";
 import {
   SESSION_COOKIE,
-  SESSION_COOKIE_OPTIONS,
   SESSION_TTL_MS,
   createSessionToken,
+  sessionCookieOptions,
   verifyPassword,
 } from "@/lib/auth";
+import { enforceRateLimit } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,8 @@ const LoginSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const limited = enforceRateLimit(req, "login", 30, 10 * 60_000);
+  if (limited) return limited;
   try {
     const parsed = LoginSchema.safeParse(await req.json().catch(() => ({})));
     if (!parsed.success) {
@@ -29,6 +32,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "invalid" }, { status: 401 });
     }
 
+    const token = createSessionToken(user.id);
     const res = NextResponse.json({
       user: {
         id: user.id,
@@ -40,12 +44,12 @@ export async function POST(req: NextRequest) {
         isDemoSeller: user.isDemoSeller,
         createdAt: user.createdAt.toISOString(),
       },
+      token,
     });
-    res.cookies.set(
-      SESSION_COOKIE,
-      createSessionToken(user.id),
-      { ...SESSION_COOKIE_OPTIONS, maxAge: SESSION_TTL_MS / 1000 },
-    );
+    res.cookies.set(SESSION_COOKIE, token, {
+      ...sessionCookieOptions(req),
+      maxAge: SESSION_TTL_MS / 1000,
+    });
     return res;
   } catch (error) {
     console.error("POST /api/auth/login failed", error);

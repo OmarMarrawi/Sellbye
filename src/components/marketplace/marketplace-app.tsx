@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { RefreshCcw, TriangleAlert } from "lucide-react";
-import { loadPrefs, useAppStore } from "@/store/app-store";
+import { detectBrowserLanguage, loadPrefs, useAppStore } from "@/store/app-store";
 import { useBootstrapUser } from "@/hooks/use-marketplace";
 import { useT } from "@/hooks/use-i18n";
 import { api } from "@/lib/api-client";
@@ -51,9 +51,12 @@ export function MarketplaceApp() {
     const hasLocationPref =
       prefs.location !== undefined || prefs.locationCountry !== undefined;
 
-    /* Apply persisted preferences before the network round trip. */
+    /* Apply persisted preferences before the network round trip.
+       Ohne gespeicherte Wahl entscheidet die Browsersprache (ar oder de). */
     if (prefs.language && isLang(prefs.language)) {
       useAppStore.getState().setLanguage(prefs.language);
+    } else {
+      useAppStore.getState().setLanguage(detectBrowserLanguage());
     }
     if (prefs.currency) {
       // EUR was removed from the selectable currencies - migrate to USD.
@@ -70,6 +73,13 @@ export function MarketplaceApp() {
         useAppStore.getState().setAuthUser(user);
       } else {
         useAppStore.getState().setUser(user.id, user.name);
+      }
+      /* Reihenfolge: gespeicherte Wahl auf diesem Geraet > Profilsprache >
+         Browsersprache. Die Browsersprache steht schon vor dem Netzaufruf. */
+      if (!prefs.language && user.language && isLang(user.language)) {
+        useAppStore.getState().setLanguage(user.language);
+      } else if (!prefs.language) {
+        useAppStore.getState().setLanguage(detectBrowserLanguage());
       }
       // Country-based feed: users without a manually picked location see
       // ALL ads of their profile country by default (city via picker/search).
@@ -146,9 +156,13 @@ export function MarketplaceApp() {
 
   if (!ready) {
     return (
-      <div className="grid min-h-screen place-items-center bg-muted/30">
-        <div className="flex flex-col items-center gap-3">
-          <BrandMark className="size-12 animate-pulse" />
+      <div className="relative grid min-h-screen place-items-center overflow-hidden bg-background">
+        <div aria-hidden="true" className="aurora" />
+        <div className="relative flex flex-col items-center gap-4">
+          <span className="relative grid place-items-center">
+            <span className="absolute size-16 animate-ping rounded-2xl bg-primary/20" />
+            <BrandMark className="size-12 animate-pulse" />
+          </span>
           <p className="text-sm font-medium text-muted-foreground">
             {t("app.loading")}
           </p>
@@ -177,9 +191,12 @@ export function MarketplaceApp() {
   })();
 
   return (
-    <div className="flex min-h-screen flex-col bg-muted/30">
+    <div className="flex min-h-screen flex-col bg-background">
       <Header />
-      <main className="flex-1">{view}</main>
+      {/* key on the view route so every navigation replays the enter animation */}
+      <main key={route.view + ("listingId" in route ? route.listingId : "")} className="flex-1 animate-in-view">
+        {view}
+      </main>
       <Footer />
       <BottomNav />
     </div>

@@ -2,15 +2,20 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { z } from "zod";
 import { mapConversation } from "@/lib/chat-service";
+import { resolveActor } from "@/lib/auth";
+import { enforceRateLimit } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
+  const limited = enforceRateLimit(req, "conversations-read", 600, 60_000);
+  if (limited) return limited;
   try {
-    const userId = req.nextUrl.searchParams.get("userId");
-    if (!userId) {
-      return NextResponse.json({ error: "userId required" }, { status: 400 });
+    const actor = resolveActor(req, req.nextUrl.searchParams.get("userId"));
+    if (!actor.ok) {
+      return NextResponse.json({ error: actor.error }, { status: actor.status });
     }
+    const userId = actor.userId;
 
     const conversations = await db.conversation.findMany({
       where: { OR: [{ buyerId: userId }, { sellerId: userId }] },
@@ -57,12 +62,19 @@ const CreateSchema = z.object({
 
 /** Find-or-create the buyer/seller conversation for a listing. */
 export async function POST(req: NextRequest) {
+  const limited = enforceRateLimit(req, "conversation-create", 60, 10 * 60_000);
+  if (limited) return limited;
   try {
     const parsed = CreateSchema.safeParse(await req.json());
     if (!parsed.success) {
       return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
     }
-    const { listingId, buyerId } = parsed.data;
+    const { listingId } = parsed.data;
+    const actor = resolveActor(req, parsed.data.buyerId);
+    if (!actor.ok) {
+      return NextResponse.json({ error: actor.error }, { status: actor.status });
+    }
+    const buyerId = actor.userId;
 
     const listing = await db.listing.findUnique({ where: { id: listingId } });
     if (!listing || listing.status === "deleted") {

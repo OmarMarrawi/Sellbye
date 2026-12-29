@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSyncExternalStore } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -27,12 +27,13 @@ import {
 import { useTheme } from "next-themes";
 import { api } from "@/lib/api-client";
 import {
-  COUNTRIES_DATA,
-  GLOBAL_CITIES,
+  ACTIVE_CITIES,
+  ACTIVE_COUNTRIES,
   REGIONS,
   countryFlag,
 } from "@/lib/cities";
 import type { CountryEntry, RegionId } from "@/lib/cities";
+import { cityName, countryName } from "@/lib/place-names";
 import { CURRENCIES, CURRENCY_SYMBOLS } from "@/lib/currency";
 import {
   LANGUAGES,
@@ -100,6 +101,15 @@ export function Header() {
   );
 
   const [authDialog, setAuthDialog] = useState<null | AuthMode>(null);
+  /* Compact-on-scroll header: glass blurs in and a soft shadow appears once
+     the page moves — a small cue that the bar is floating above content. */
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
   const [profileOpen, setProfileOpen] = useState(false);
 
   const regionLabels = useMemo(
@@ -155,14 +165,23 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+    <header
+      className={cn(
+        "sticky top-0 z-40 border-b transition-[background-color,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
+        /* Kopfleiste in Marineblau wie bei einer Marktplatz-App: dunkler
+           Balken mit weißem Suchfeld und orangem Suchsymbol. */
+        scrolled
+          ? "border-white/10 bg-primary/95 shadow-[var(--shadow-2)] backdrop-blur-md"
+          : "border-white/10 bg-primary",
+      )}
+    >
       <div className="mx-auto w-full max-w-7xl px-3 sm:px-4">
         <div className="flex h-16 items-center gap-2 sm:gap-3">
           {route.view !== "home" ? (
             <Button
               variant="ghost"
               size="icon"
-              className="size-9 shrink-0 rounded-full md:hidden"
+              className="press size-9 shrink-0 rounded-full md:hidden"
               aria-label={t("header.back")}
               onClick={back}
             >
@@ -177,19 +196,6 @@ export function Header() {
           >
             <BrandLogo />
           </button>
-
-          <form onSubmit={submitSearch} className="hidden min-w-0 flex-1 md:flex" role="search">
-            <div className="relative w-full max-w-xl">
-              <Search className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t("header.searchPlaceholder")}
-                className="rounded-full bg-muted/60 ps-10 pe-4 h-10 border-transparent focus-visible:bg-background"
-                aria-label={t("header.searchPlaceholderMobile")}
-              />
-            </div>
-          </form>
 
           <div className="ms-auto flex items-center gap-1 sm:gap-2">
             {/* Live gold price (1 g, 21K/24K) - compact dropdown, styled like the location picker */}
@@ -211,43 +217,16 @@ export function Header() {
               regionLabels={regionLabels}
             />
 
-            {/* Currency (EUR removed - USD/GBP only; hidden on phones, in profile menu) */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="hidden h-9 rounded-full border-transparent bg-muted/60 px-2 text-xs font-semibold sm:inline-flex sm:px-3 sm:text-sm"
-                  aria-label={t("currency.aria")}
-                >
-                  {CURRENCY_SYMBOLS[currency]}
-                  <span className="hidden sm:inline">{currency}</span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>{t("currency.label")}</DropdownMenuLabel>
-                {CURRENCIES.map((c) => (
-                  <DropdownMenuItem
-                    key={c}
-                    onClick={() => setCurrency(c as Currency)}
-                    className={cn(currency === c && "bg-accent")}
-                  >
-                    {CURRENCY_SYMBOLS[c]} {c}
-                    {currency === c && <Check className="ms-auto size-4 text-primary" />}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-
             {/* Language switcher (hidden on phones - also in the profile menu) */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
-                  variant="ghost"
-                  size="icon"
-                  className="hidden size-9 rounded-full sm:inline-flex"
+                  variant="outline"
+                  className="press hidden h-9 gap-1.5 rounded-full border border-transparent bg-white/10 px-2 text-xs font-semibold text-primary-foreground hover:border-white/25 hover:bg-white/20 sm:inline-flex sm:px-3 sm:text-sm"
                   aria-label={t("header.language")}
                 >
-                  <Languages className="size-4.5" />
+                  <Languages className="size-4 shrink-0" />
+                  <span>{t("header.language")}</span>
                 </Button>
               </DropdownMenuTrigger>
               <LanguageMenuContent
@@ -261,7 +240,7 @@ export function Header() {
             <Button
               variant="ghost"
               size="icon"
-              className="hidden size-9 rounded-full sm:inline-flex"
+              className="press hidden size-9 rounded-full sm:inline-flex"
               aria-label={t("header.themeToggle")}
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             >
@@ -276,7 +255,7 @@ export function Header() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button
-                  className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="press rounded-full outline-none transition-shadow hover:shadow-[0_0_0_3px_oklch(0.29_0.032_254/0.2)] focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   aria-label={t("profile.menu")}
                 >
                   <Avatar className="size-9 border">
@@ -330,7 +309,7 @@ export function Header() {
                     onClick={() => setCurrency(c as Currency)}
                     className={cn(currency === c && "bg-accent")}
                   >
-                    {CURRENCY_SYMBOLS[c]} {c}
+                    {c} {CURRENCY_SYMBOLS[c]}
                     {currency === c && <Check className="ms-auto size-4 text-primary" />}
                   </DropdownMenuItem>
                 ))}
@@ -374,19 +353,6 @@ export function Header() {
           </div>
         </div>
 
-        {/* Mobile search row */}
-        <form onSubmit={submitSearch} className="pb-3 md:hidden" role="search">
-          <div className="relative">
-            <Search className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t("header.searchPlaceholderMobile")}
-              className="rounded-full bg-muted/60 ps-10 h-10 border-transparent focus-visible:bg-background"
-              aria-label={t("header.searchPlaceholderMobile")}
-            />
-          </div>
-        </form>
       </div>
 
       <AuthDialog
@@ -466,17 +432,26 @@ function LocationPicker({
   regionLabels: Record<RegionId, string>;
 }) {
   const [query, setQuery] = useState("");
+  const lang = useAppStore((s) => s.language);
   const q = query.trim().toLowerCase();
+
+  /* Search matches both the English stored name and its translation, so a
+     German or Arabic user can type "München" or "دمشق". */
+  const matches = (stored: string, typed: string, kind: "city" | "country") => {
+    if (stored.toLowerCase().includes(typed)) return true;
+    const local = kind === "city" ? cityName(stored, lang) : countryName(stored, lang);
+    return local.toLowerCase().includes(typed);
+  };
 
   /* Search filters countries by name and cities by name (Middle East first). */
   const groups = useMemo<CountryGroup[]>(() => {
-    if (!q) return COUNTRIES_DATA.map((country) => ({ country, cities: country.cities }));
+    if (!q) return ACTIVE_COUNTRIES.map((country) => ({ country, cities: country.cities }));
     const out: CountryGroup[] = [];
-    for (const country of COUNTRIES_DATA) {
-      if (country.name.toLowerCase().includes(q)) {
+    for (const country of ACTIVE_COUNTRIES) {
+      if (matches(country.name, q, "country")) {
         out.push({ country, cities: country.cities });
       } else {
-        const matched = country.cities.filter((c) => c.toLowerCase().includes(q));
+        const matched = country.cities.filter((c) => matches(c, q, "city"));
         if (matched.length > 0) out.push({ country, cities: matched });
       }
     }
@@ -492,7 +467,7 @@ function LocationPicker({
   }, [groups]);
 
   const totalCities = useMemo(
-    () => GLOBAL_CITIES.length,
+    () => ACTIVE_CITIES.length,
     [],
   );
 
@@ -501,12 +476,16 @@ function LocationPicker({
       <PopoverTrigger asChild>
         <Button
           variant="outline"
-          className="h-9 rounded-full border-transparent bg-muted/60 px-2 text-xs font-medium sm:px-3 sm:text-sm"
+          className="press h-9 rounded-full border border-transparent bg-white/10 px-2 text-xs font-medium text-primary-foreground hover:border-white/25 hover:bg-white/20 sm:px-3 sm:text-sm"
           aria-label={title}
         >
-          <MapPin className="size-4 text-primary" />
+          <MapPin className="size-4 text-[oklch(0.78_0.17_68)]" />
           <span className="hidden max-w-28 truncate sm:inline">
-            {location ?? locationCountry ?? worldwide}
+            {location
+              ? cityName(location, lang)
+              : locationCountry
+                ? countryName(locationCountry, lang)
+                : worldwide}
           </span>
           <ChevronDown className="hidden size-3.5 opacity-60 min-[420px]:block" />
         </Button>
@@ -562,10 +541,10 @@ function LocationPicker({
                         size="sm"
                         className="h-8 w-full justify-start rounded-lg text-xs font-semibold"
                         onClick={() => setLocation(null, country.name)}
-                        aria-label={allOfCountry(country.name)}
+                        aria-label={allOfCountry(countryName(country.name, lang))}
                       >
                         <span aria-hidden="true">{countryFlag(country.name)}</span>
-                        {allOfCountry(country.name)}
+                        {allOfCountry(countryName(country.name, lang))}
                         {countryActive ? (
                           <Check className="ms-auto size-3.5 text-primary" />
                         ) : null}
@@ -581,9 +560,9 @@ function LocationPicker({
                             onClick={() => setLocation(city, country.name)}
                           >
                             <span className="truncate">
-                              {city}
+                              {cityName(city, lang)}
                               <span className="block text-[10px] font-normal text-muted-foreground">
-                                {country.name}
+                                {countryName(country.name, lang)}
                               </span>
                             </span>
                           </Button>

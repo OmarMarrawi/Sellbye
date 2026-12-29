@@ -1,0 +1,1617 @@
+دولار ⇄ ليرة (SYP) Gold auch auf arabisch
+Alles auf Arabisch auf Seite
+
+عملة العرض und اللغة
+
+Umbennen auf Button Name
+
+im Anzeige Suchfeld Text umbennen zu :
+
+Städte, Autos, Laptops, Smartphones ......
+
+You are a senior Android developer and project architect. Analyze the provided project correctly and give a professional, well-structured response in German. Answer the following three questions clearly and in a practical, step-by-step manner.
+
+First, how can I build this project as an APK? Explain the standard Android build process (using Android Studio or Gradle) and mention any necessary configuration like signing keys and build types (debug/release). Second, should uploaded photos be compressed to prevent slow loading in the display/list view? If yes, recommend a specific compression strategy (e.g., using Glide or Coil, resizing on the server, or compressing before upload) and explain why. Third, how can we later switch the project to a real database? Describe a clean architecture approach (e.g., using a repository pattern with an interface) so the app can seamlessly change from a mock or local database (like Room or Firebase) to a live backend (like a REST API or a cloud DB). Keep your answer concise but complete, covering all three points in professional German.
+
+Ich möchte aber das Projekt als APK App aufm Handy installieren
+
+Wie ?
+
+You are a senior Android developer and technical documentation expert. Create a complete, professional documentation package for an existing Android project that covers all technical aspects in detail, so it can be rebuilt from scratch as a modern Kotlin-based Android application and later published on Google Play.
+
+In the documentation, cover the following sections in clear, structured paragraphs:
+- Full project overview: app name, purpose, target audience, and key user stories.
+- Frontend architecture: all screens, layouts, navigation flow, UI components, theming, and labeling (string resources, localization).
+- Backend architecture: data sources (local database, remote API), repository pattern, dependency injection, and any server-side logic.
+- Database design: all tables, relationships, schema, and key queries (if using Room or SQLite).
+- Features and functionality: every feature with its user flow, input/output, and error handling.
+- Dependencies: all libraries and frameworks used (include version numbers and why each is chosen).
+- Build configuration: Gradle setup, min SDK, target SDK, signing config, and ProGuard rules.
+- Migration plan: step-by-step instructions to rebuild the project in Kotlin with modern frameworks (e.g., Jetpack Compose, Kotlin Coroutines/Flow, Hilt, Retrofit, Room, Navigation Compose).
+- Deployment checklist: steps to prepare for Google Play release (app icon, screenshots, privacy policy, store listing, APK/AAB generation, testing).
+
+Finally, include a summary of the current project’s APK and source code structure for the team to reference later. Use professional, precise language suitable for a development team.
+
+⁣read⁣
+
+ar.ts
+de.ts
+en.ts
+es.ts
+fr.ts
+index.ts
+tr.ts
+=== key counts ===
+src/lib/i18n/ar.ts: 312
+src/lib/i18n/de.ts: 312
+src/lib/i18n/en.ts: 312
+src/lib/i18n/es.ts: 312
+src/lib/i18n/fr.ts: 312
+src/lib/i18n/index.ts: 0
+src/lib/i18n/tr.ts: 312
+
+
+verwendet: 251 | im Wörterbuch: 310 | fehlend: 0
+
+
+
+bottom-nav.tsx
+  68: Main navigation
+brand.tsx
+  35: Sell
+footer.tsx
+  33: Sell
+gold-price-dropdown.tsx
+  121: Loading gold price
+syp-rate-dropdown.tsx
+  38: Loading dollar lira rate
+  68: Dollar lira rate unavailable
+src/components/ui/breadcrumb.tsx
+  96: More
+src/components/ui/carousel.tsx
+  199: Previous slide
+  229: Next slide
+src/components/ui/dialog.tsx
+  75: Close
+src/components/ui/pagination.tsx
+  74: Go to previous page
+  80: Previous
+  91: Go to next page
+  96: Next
+  114: More pages
+src/components/ui/sheet.tsx
+  77: Close
+src/components/ui/sidebar.tsx
+  199: Sidebar
+  200: Displays the mobile sidebar.
+  277: Toggle Sidebar
+  289: Toggle Sidebar
+
+
+"use client";
+
+import {
+  ArrowLeftRight,
+  RefreshCcw,
+  TriangleAlert,
+} from "lucide-react";
+import { useGoldPrice } from "@/hooks/use-marketplace";
+import { useT } from "@/hooks/use-i18n";
+import { useAppStore } from "@/store/app-store";
+import { timeAgo } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+
+/* ----------------------------- formatting -------------------------------- */
+
+const sypFormatter = new Intl.NumberFormat("en-US", {
+  maximumFractionDigits: 0,
+});
+
+function usdFormatter(maxDigits: number): Intl.NumberFormat {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: maxDigits,
+  });
+}
+
+/* -------------------------------- skeleton -------------------------------- */
+
+function SypPillSkeleton() {
+  return (
+    <Button
+      variant="outline"
+      disabled
+      className="h-9 gap-1.5 rounded-full border-transparent bg-muted/60 px-2 text-xs font-semibold sm:px-3 sm:text-sm"
+      aria-label="Loading dollar lira rate"
+    >
+      <ArrowLeftRight className="size-3.5 text-primary/60" aria-hidden="true" />
+      <span className="h-3 w-12 animate-pulse rounded-full bg-primary/15 motion-reduce:animate-none" />
+      <span className="size-3.5" aria-hidden="true" />
+    </Button>
+  );
+}
+
+/* ------------------------------- component -------------------------------- */
+
+/**
+ * Compact "Dollar <-> Syrian Lira" dropdown in the header cluster, styled
+ * like the location and gold pills. Shares the gold-price query cache
+ * (the backend fetches the SYP rate alongside the metal prices).
+ */
+export function SypRateDropdown() {
+  const { data, isLoading, isError, isFetching, refetch } = useGoldPrice();
+  const language = useAppStore((s) => s.language);
+  const t = useT();
+
+  if (isLoading) return <SypPillSkeleton />;
+
+  if (isError || !data) {
+    return (
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button
+            variant="outline"
+            className="h-9 gap-1.5 rounded-full border-transparent bg-muted/60 px-2 text-xs font-semibold sm:px-3 sm:text-sm"
+            aria-label="Dollar lira rate unavailable"
+          >
+            <TriangleAlert className="size-4 text-amber-600" aria-hidden="true" />
+            <span className="tabular-nums">—</span>
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="end" className="w-64 p-3">
+          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <TriangleAlert className="size-3.5" /> {t("syp.unavailable")}
+          </p>
+          <Button
+            size="sm"
+            className="mt-2 w-full rounded-lg"
+
+
+            className="mt-2 w-full rounded-lg"
+            onClick={() => void refetch()}
+          >
+            <RefreshCcw className="size-3.5" /> {t("common.retry")}
+          </Button>
+        </PopoverContent>
+      </Popover>
+    );
+  }
+
+  const syp = data.sypPerUsd;
+  const rate = sypFormatter.format(syp);
+  const oneSypInUsd = usdFormatter(2).format(100 / syp / 100);
+
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button
+          variant="outline"
+          className="h-9 gap-1.5 rounded-full border-transparent bg-muted/60 px-2 text-xs font-semibold sm:px-3 sm:text-sm"
+          aria-label={`Dollar to Syrian lira: 1 dollar = ${rate} lira. Open details`}
+        >
+          <ArrowLeftRight
+            className="size-3.5 shrink-0 text-primary"
+            aria-hidden="true"
+          />
+          <span className="hidden min-[420px]:inline">USD ⇄ SYP</span>
+          <span
+            className={cn(
+              "tabular-nums tracking-tight transition-opacity duration-300",
+              isFetching && "opacity-70",
+            )}
+          >
+            {rate}
+          </span>
+          <svg
+            className="hidden size-3.5 shrink-0 opacity-60 min-[420px]:block"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </Button>
+      </PopoverTrigger>
+
+      <PopoverContent align="end" className="w-64 p-3">
+        {/* header */}
+        <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <ArrowLeftRight className="size-3.5 text-primary" aria-hidden="true" />
+          {t("syp.title")}
+        </p>
+
+        {/* main rate */}
+        <div
+          aria-live="polite"
+          className={cn(
+            "rounded-lg bg-linear-to-r from-primary/10 to-transparent p-2.5 transition-opacity duration-300 dark:from-primary/15",
+            isFetching && "opacity-70",
+          )}
+        >
+          <p className="text-lg font-bold tabular-nums tracking-tight">
+            $1 <span className="text-muted-foreground">=</span> {rate}{" "}
+            <span className="text-xs font-semibold text-muted-foreground">SYP</span>
+          </p>
+          <p className="mt-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
+            {t("syp.subtitle")}
+          </p>
+        </div>
+
+        {/* inverse rates */}
+        <div className="mt-2 space-y-0.5 text-xs">
+          <div className="flex items-center justify-between rounded-md px-2 py-1 text-muted-foreground">
+            <span>1 SYP</span>
+            <span className="tabular-nums">
+              = {new Intl.NumberFormat("en-US", {
+                maximumSignificantDigits: 3,
+              }).format(1 / syp)} USD
+            </span>
+          </div>
+          <div className="flex items-center justify-between rounded-md px-2 py-1 text-muted-foreground">
+            <span>1,000 SYP</span>
+            <span className="tabular-nums">= {usdFormatter(2).format(1000 / syp)}</span>
+          </div>
+          <div className="flex items-center justify-between rounded-md px-2 py-1 text-muted-foreground">
+            <span>$100</span>
+            <span className="tabular-nums">= {sypFormatter.format(100 * syp)} SYP</span>
+          </div>
+        </div>
+
+        {data.sypStale ? (
+          <p className="mt-1.5 px-2 text-[10px] text-amber-600 dark:text-amber-400">
+            {t("syp.stale")}
+          </p>
+        ) : null}
+
+        {/* footer */}
+        <div className="mt-2 flex items-center justify-between border-t pt-2">
+          <span className="text-[10px] text-muted-foreground">
+            {t("common.updated")} {timeAgo(data.fetchedAt, language)}
+          </span>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-6 rounded-full text-muted-foreground hover:text-foreground"
+            aria-label={t("syp.refreshAria")}
+            onClick={() => void refetch()}
+          >
+            <RefreshCcw
+              className={cn(
+                "size-3.5",
+                isFetching && "animate-spin motion-reduce:animate-none",
+              )}
+              aria-hidden="true"
+            />
+          </Button>
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+
+ok
+80:  "syp.title": "Dollar ⇄ Lira (SYP)",
+81:  "syp.subtitle": "US Dollar → Syrian Lira",
+82:  "syp.stale": "Approximate reference rate (live source offline)",
+83:  "syp.unavailable": "Rate unavailable",
+84:  "syp.refreshAria": "Refresh dollar lira rate",
+
+
+ok
+src/components/marketplace/syp-rate-dropdown.tsx(38,19): error TS2304: Cannot find name 't'.
+tsc-ok
+9
+
+
+tsc-ok
+
+
+englisch geblieben: 34
+ header.sellbyeHome => الصفحة الرئيسية لـ Sellbye
+ location.allOfCountry => كل {country}
+ profile.identitySwitched => أنت تتصفح الآن باسم {name}
+ gold.pillAria => سعر الذهب للغرام: عيار 21 {k21}، عيار 24 {k24}. افتح التفاصيل
+ syp.title => دولار ⇄ ليرة (SYP)
+ syp.pillAria => سعر الدولار بالليرة السورية: 1 دولار = {rate} ليرة. افتح التفاصيل
+ home.browsingNear => تتصفح بالقرب من {place}
+ home.browsingIn => تتصفح في {place}
+ search.inCity => في {place}
+ auth.loginSubtitle => سجّل الدخول إلى Sellbye لإدارة إعلاناتك ومحادثاتك.
+ auth.registerSubtitle => انضم إلى Sellbye - اشترِ وبِع في كل أنحاء العالم.
+ auth.guestHint => استكشف Sellbye بهوية تجريبية - دون الحاجة إلى تسجيل.
+ auth.welcome => مرحباً {name}!
+ auth.accountCreated => تم إنشاء حسابك. مرحباً {name}!
+ profile.memberSince => عضو منذ {date}
+ footer.why => لماذا Sellbye
+ footer.copyright => © {year} Sellbye - تطبيق سوق تجريبي.
+ detail.photoAria => صورة {n}
+ detail.memberSince => عضو منذ {year} · {city}
+ detail.moreIn => المزيد في {category}
+ postad.subtitle => اوصل إلى مشترين في أكثر من {cities} مدينة حول العالم. يستغرق أقل من دقيقة.
+ postad.photosHint => حتى {max} صور. الصور الجيدة تبيع أسرع.
+ postad.photoAria => صورة {n}
+ postad.removePhotoAria => إزالة الصورة {n}
+ postad.titlePlaceholder => مثال: آيفون 14 برو 256GB - شبه جديد
+ postad.toast.onlyPhotos => مسموح بـ {max} صور كحد أقصى لكل إعلان.
+ myads.deleteDesc => سيُزال الإعلان «{title}» من السوق. لا يمكن التراجع عن هذا الإجراء.
+ myads.openAria => فتح {title}
+ search.removeFilter => إزالة عامل التصفية {label}
+ lang.en => English
+ lang.de => Deutsch
+ lang.tr => Türkçe
+ lang.fr => Français
+ lang.es => Español
+
+
+src/components/marketplace/header.tsx:241:                    {currency === "SYP" ? "$ ⇄ ل.س" : `${CURRENCY_SYMBOLS[currency]} ${currency}`}
+src/components/marketplace/header.tsx:253:                    {c === "SYP" ? "$ ⇄ ل.س (SYP)" : `${c} ${CURRENCY_SYMBOLS[c]}`}
+src/components/marketplace/views/listing-detail.tsx:321:                    ? t("detail.givenFree")
+src/components/marketplace/views/listing-detail.tsx:322:                    : t("detail.acceptsSwaps")}
+=== free/swap i18n ===
+106:  "card.swap": "Swap",
+224:  "pricetype.swap": "Swap / trade",
+250:  "detail.acceptsSwaps": "Owner accepts swaps",
+
+
+src/lib/i18n/en.ts:105:  "card.free": "Free",
+src/lib/i18n/en.ts:106:  "card.swap": "Swap",
+src/lib/i18n/ar.ts:105:  "card.free": "مجاناً",
+src/lib/i18n/ar.ts:106:  "card.swap": "مقايضة",
+=== where Free comes from in cards ===
+  const [popped, setPopped] = useState(false);
+
+  const price =
+    listing.priceType === "free"
+      ? t("card.free")
+      : listing.priceType === "swap"
+        ? t("card.swap")
+        : displayPrice(listing.price, listing.currency, listing.priceType, currency);
+
+  const open = () => navigate({ view: "detail", listingId: listing.id });
+
+
+
+src/components/marketplace/views/listing-detail.tsx:29:import { displayPrice } from "@/lib/currency";
+src/components/marketplace/views/listing-detail.tsx:115:      ? t("card.free")
+src/components/marketplace/views/listing-detail.tsx:117:        ? t("card.swap")
+src/components/marketplace/views/listing-detail.tsx:118:        : displayPrice(listing.price, listing.currency, listing.priceType, currency);
+src/components/marketplace/views/my-ads-view.tsx:31:import { displayPrice } from "@/lib/currency";
+src/components/marketplace/views/my-ads-view.tsx:135:                      ? t("card.free")
+src/components/marketplace/views/my-ads-view.tsx:137:                        ? t("card.swap")
+src/components/marketplace/views/my-ads-view.tsx:138:                        : displayPrice(l.price, l.currency, l.priceType, currency)}
+src/components/marketplace/chat-thread.tsx:15:import { displayPrice } from "@/lib/currency";
+src/components/marketplace/chat-thread.tsx:160:                ? t("card.free")
+
+
+src/components/marketplace/bottom-nav.tsx:68:      aria-label="Main navigation"
+src/components/marketplace/gold-price-dropdown.tsx:121:      aria-label="Loading gold price"
+=== html lang/dir ===
+51:    <html lang="en" suppressHydrationWarning>
+
+
+ok
+18:  const t = useT();
+  );
+}
+
+/* -------------------------------- skeleton -------------------------------- */
+
+function GoldPillSkeleton() {
+  return (
+    <Button
+      variant="outline"
+      disabled
+      className="h-9 gap-1.5 rounded-full border-transparent bg-muted/60 px-2 text-xs font-semibold sm:px-3 sm:text-sm"
+      aria-label={t("gold.loadingAria")}
+    >
+      <Coins className="size-4 text-amber-500/60" aria-hidden="true" />
+      <span className="h-3 w-16 animate-pulse rounded-full bg-amber-500/20 motion-reduce:animate-none" />
+      <span className="size-3.5" aria-hidden="true" />
+
+
+ok
+tsc-ok
+
+
+import type { Metadata, Viewport } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+import "./globals.css";
+import { Toaster } from "@/components/ui/sonner";
+import { Providers } from "./providers";
+import { ServiceWorkerRegistration } from "@/components/marketplace/service-worker-registration";
+
+const geistSans = Geist({
+  variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+export const metadata: Metadata = {
+  title: "Sellbye — Buy & Sell Worldwide",
+  description:
+    "Sellbye is the global classifieds marketplace: post ads, browse thousands of listings across the world's cities, chat with sellers in realtime. A Kleinanzeigen-style app built for global use.",
+  keywords: ["classifieds", "marketplace", "sellbye", "kleinanzeigen", "buy", "sell", "global"],
+  manifest: "/manifest.webmanifest",
+  applicationName: "Sellbye",
+  appleWebApp: {
+    capable: true,
+    title: "Sellbye",
+    statusBarStyle: "default",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/icon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0f6bdf",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en" suppressHydrationWarning>
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
+      >
+        <Providers>{children}</Providers>
+        <ServiceWorkerRegistration />
+        <Toaster position="top-center" richColors />
+      </body>
+    </html>
+  );
+=== theme/lang in store ===
+29:  const language = useAppStore((s) => s.language);
+39:  /* Apply language + text direction to the document (Arabic = RTL). */
+41:    document.documentElement.lang = language;
+42:    document.documentElement.dir = RTL_LANGUAGES.includes(language) ? "rtl" : "ltr";
+43:  }, [language]);
+55:    if (prefs.language && isLang(prefs.language)) {
+56:      useAppStore.getState().setLanguage(prefs.language);
+
+
+home 200
+=== arabic font coverage ===
+9:  --font-sans: var(--font-geist-sans);
+
+
+6:@theme inline {
+9:  --font-sans: var(--font-geist-sans);
+119:  body {
+169:@theme inline {
+292:  body {
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+
+
+ok
+tsc-ok
+
+
+home 200 (0.204759s)
+
+
+Waited 15s. Still running when the wait ran out. Tell the user in one line where it stands, then wait again if the next step needs it, or carry on with something that does not.
+
+bg-6  running  cd "C:/Users/OmarB/Downloads/sellbye-project (1)" && DATABASE_URL="file:$PWD/db/custom.db" npx next dev -p 3000
+…(earlier output dropped)
+isma:query SELECT COUNT(*) AS `_count$_all` FROM (SELECT `main`.`Listing`.`id` FROM `main`.`Listing` WHERE `main`.`Listing`.`status` = ? LIMIT ? OFFSET ?) AS `sub`
+prisma:query SELECT `main`.`Listing`.`id`, `main`.`Listing`.`title`, `main`.`Listing`.`description`, `main`.`Listing`.`price`, `main`.`Listing`.`currency`, `main`.`Listing`.`priceType`, `main`.`Listing`.`condition`, `main`.`Listing`.`categoryId`, `main`.`Listing`.`sellerId`, `main`.`Listing`.`city`, `main`.`Listing`.`country`, `main`.`Listing`.`images`, `main`.`Listing`.`status`, `main`.`Listing`.`views`, `main`.`Listing`.`featured`, `main`.`Listing`.`delivery`, `main`.`Listing`.`createdAt`, `main`.`Listing`.`updatedAt`, COALESCE(`aggr_selection_0_Favorite`.`_aggr_count_favorites`, 0) AS `_aggr_count_favorites` FROM `main`.`Listing` LEFT JOIN (SELECT `main`.`Favorite`.`listingId`, COUNT(*) AS `_aggr_count_favorites` FROM `main`.`Favorite` WHERE 1=1 GROUP BY `main`.`Favorite`.`listingId`) AS `aggr_selection_0_Favorite` ON (`main`.`Listing`.`id` = `aggr_selection_0_Favorite`.`listingId`) WHERE `main`.`Listing`.`status` = ? ORDER BY `main`.`Listing`.`createdAt` DESC LIMIT ? OFFSET ?
+prisma:query SELECT `main`.`Category`.`id`, `main`.`Category`.`slug`, `main`.`Category`.`name`, `main`.`Category`.`icon`, `main`.`Category`.`path`, `main`.`Category`.`depth`, `main`.`Category`.`names` FROM `main`.`Category` WHERE `main`.`Category`.`id` IN (?,?,?,?,?,?) LIMIT ? OFFSET ?
+prisma:query SELECT `main`.`User`.`id`, `main`.`User`.`name`, `main`.`User`.`email`, `main`.`User`.`passwordHash`, `main`.`User`.`language`, `main`.`User`.`city`, `main`.`User`.`country`, `main`.`User`.`isDemoSeller`, `main`.`User`.`createdAt`, `main`.`User`.`updatedAt` FROM `main`.`User` WHERE `main`.`User`.`id` IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) LIMIT ? OFFSET ?
+prisma:query SELECT `main`.`Conversation`.`id`, `main`.`Conversation`.`listingId`, `main`.`Conversation`.`buyerId`, `main`.`Conversation`.`sellerId`, `main`.`Conversation`.`buyerReadAt`, `main`.`Conversation`.`sellerReadAt`, `main`.`Conversation`.`lastMessageAt`, `main`.`Conversation`.`createdAt` FROM `main`.`Conversation` WHERE (`main`.`Conversation`.`buyerId` = ? OR `main`.`Conversation`.`sellerId` = ?) ORDER BY `main`.`Conversation`.`lastMessageAt` DESC LIMIT ? OFFSET ?
+ GET /api/categories 200 in 58ms (next.js: 3ms, application-code: 56ms)
+ GET /api/listings?page=1&viewerId=cmx6rwakm0003jws07rxf0szk&sort=newest&status=active&featured=1&pageSize=8 200 in 46ms (next.js: 2ms, application-code: 44ms)
+ GET /api/conversations?userId=cmx6rwakm0003jws07rxf0szk 200 in 23ms (next.js: 3ms, application-code: 20ms)
+ GET /api/listings?page=1&viewerId=cmx6rwakm0003jws07rxf0szk&sort=newest&status=active&pageSize=20 200 in 38ms (next.js: 1.9ms, application-code: 36ms)
+prisma:query SELECT 1
+prisma:query SELECT `main`.`Conversation`.`id`, `main`.`Conversation`.`listingId`, `main`.`Conversation`.`buyerId`, `main`.`Conversation`.`sellerId`, `main`.`Conversation`.`buyerReadAt`, `main`.`Conversation`.`sellerReadAt`, `main`.`Conversation`.`lastMessageAt`, `main`.`Conversation`.`createdAt` FROM `main`.`Conversation` WHERE (`main`.`Conversation`.`buyerId` = ? OR `main`.`Conversation`.`sellerId` = ?) ORDER BY `main`.`Conversation`.`lastMessageAt` DESC LIMIT ? OFFSET ?
+ GET /api/conversations?userId=cmx6rwakm0003jws07rxf0szk 200 in 34ms (next.js: 5ms, application-code: 29ms)
+✓ Compiled in 85ms
+✓ Compiled in 102ms
+✓ Compiled in 707ms
+✓ Compiled in 192ms
+✓ Compiled in 232ms
+ GET / 200 in 57ms (next.js: 3ms, application-code: 54ms)
+✓ Compiled in 526ms
+ GET / 200 in 78ms (next.js: 20ms, application-code: 59ms)
+ GET / 200 in 53ms (next.js: 4ms, application-code: 49ms)
+ GET / 200 in 72ms (next.js: 2ms, application-code: 70ms)
+ GET / 200 in 68ms (next.js: 5ms, application-code: 62ms)
+ GET /manifest.webmanifest 200 in 17ms (next.js: 3ms, application-code: 14ms)
+ GET / 200 in 120ms (next.js: 4ms, application-code: 115ms)
+ GET / 200 in 92ms (next.js: 5ms, application-code: 87ms)
+
+---
+
+
+=== css vars in html ===
+geist
+
+
+I switched the site to Arabic and checked it. The page was already in Arabic when I arrived, so I opened the language menu (button labelled "اللغة" in the header, showing flag/globe icon) and picked "العربية" from the list (English, Deutsch, العربية, Türkçe, Français, Español). The menu closed and the page stayed in Arabic. Nothing else was changed.
+
+**1) Is the page right-to-left and in Arabic?**
+Yes. The page's `dir` is `rtl`, `lang` is `ar`, and the stored language preference is `ar`. The saved URL is still http://localhost:3000/. The header, home section, category grid and footer are all Arabic and laid out right-to-left.
+
+**2) Main visible texts (Arabic):**
+- Big headline (h1): "اكتشافات رائعة في جميع أنحاء العالم"
+- Text under it: "تتصفح عالمياً - اختر بلداً أو مدينة للإعلانات المحلية"
+- Search placeholder: "ابحث عن إعلانات أو مدن - دراجات، آيفونات، برلين..." (the header search field's shorter placeholder is "ابحث عن إعلانات أو مدن...")
+- Section headings: "الفئات", "أفضل الاختيارات", "إعلانات جديدة بالقرب منك"; button "عرض الكل"
+- Category buttons (under الفئات): الزراعة والبستنة، حيوانات، كمبيوترات، أعمال يدوية وأدوات، إلكترونيات، أزياء، أطعمة ومشروبات، مجاناً ومقايضة، أثاث، المطبخ والسفرة، دورات ودروس، الهواتف والأجهزة اللوحية، عقارات، خدمات، رياضة وترفيه، مركبات
+- Header buttons/labels: "Sellbye" (logo), "الذهب $102.45/g", "$ ⇄ ل.س 122", "عالمي" (location), "$ USD" (currency), "اللغة", a dark-mode toggle (icon only, aria-label "تبديل الوضع الداكن"), profile button "CB" (aria-label "فتح قائمة الملف الشخصي")
+- There is no bottom navigation bar on this page; the only nav-type controls are the header buttons above.
+- Footer: "سوق الإعلانات المبوبة المصمم للعالم بأسره. انشر إعلاناً في ثوانٍ، واكتشف كنوزاً خفية عبر القارات، وتحدث مع البائعين في الوقت الفعلي." — "الفئات الشائعة" — "لماذا Sellbye" — "انتشار عالمي - من برلين إلى دمشق" — "نصائح لقاء آمنة على كل إعلان" — "اقتراحات أسعار بالذكاء الاصطناعي وردود فورية من البائعين" — "المفضلة متزامنة في الوقت الفعلي"
+
+**3) Gold pill popup** — the pill reads "الذهب" with "$102.45/g". Every line in the popup:
+- "الذهب · 1 غرام"
+- "مباشر"
+- "عيار 21" / "875" / "$102.45/g" / "+1.13%"
+- "عيار 24" / "999" / "$117.09/g" / "+1.13%"
+- "غرام واحد · التغير خلال 24 ساعة"
+- "تم التحديث منذ دقيقة واحدة"
+- A refresh button labelled "تحديث سعر الذهب"
+
+**4) Dollar–lira pill popup** — the pill reads "$ ⇄ ل.س" with "122". Every line in the popup:
+- "دولار ⇄ ليرة (SYP)"
+- "1 دولار = 122 ل.س"
+- "الدولار الأمريكي → الليرة السورية"
+- "1 ل.س" / "= 0.00821 USD"
+- "1,000 ل.س" / "= $8.21"
+- "$100" / "= 12,183 ل.س"
+- "تم التحديث منذ دقيقة واحدة"
+- A refresh button labelled "تحديث سعر الدولار مقابل الليرة"
+
+**5) Text still in English (exactly as it appears):**
+- The brand name in the logo and footer: "Sell" / "bye" (rendered as "Sellbye")
+- Currency code "$ USD" in the header pill; footer currency line "SYP / USD / EUR"
+- The dollar–lira popup title contains "(SYP)" and "USD": "دولار ⇄ ليرة (SYP)", "1 ل.س = 0.00821 USD"
+- Gold popup values "$102.45/g" and "$117.09/g"
+- The location pill showed "Singapore" briefly while the dollar popup was open (it later showed the Arabic "عالمي")
+- All listing titles are untranslated English: "iPhone 15 Pro 256GB Natural Titanium", "iPhone 14 Pro 256GB Deep Purple - like new", "iPhone 13 128GB Midnight, battery 94%", "Taylor 214ce acoustic-electric guitar + case", "MacBook Air M2 2022, 8GB/256GB Midnight", "Danish teak sideboard by Bramin, 1960s", "Toyota Hilux 2015 double cab, 145,000 km", "Vitus 979 vintage steel road bike, 56cm", "Bike", "Moving out - free moving boxes & bubble wrap", "Free baby clothes bundle, 12-24 months", "iPhone 11 64GB, battery 87%, clean unit", "MacBook Pro 13" 2019, 8GB/256GB", "Nike Pegasus 41, US 11, worn once", "iPhone 12 64GB, Purple, battery 88%", "iPhone 13 128GB, battery 91%", "Modern sofa set, beige fabric, 3+2+1", "Giant TCR Advanced road bike, size M", "MacBook Pro 16" M2 Pro, 16GB/1TB", "Monstera deliciosa XXL, 170cm tall", "LG OLED C1 55", flawless panel"
+- The footer line "لماذا Sellbye" and "© 2026 Sellbye - تطبيق سوق تجريبي." keep the English brand name
+- Language menu entries show native names: "English", "Deutsch", "Türkçe", "Français", "Español" (expected, since they are language names)
+- A hidden accessibility label on the page: "Notifications alt+T"
+
+FOUND:
+- Page direction/language: rtl / ar (whole page right-to-left and in Arabic)
+- Headline: اكتشافات رائعة في جميع أنحاء العالم
+- Subtext: تتصفح عالمياً - اختر بلداً أو مدينة للإعلانات المحلية
+- Search placeholder: ابحث عن إعلانات أو مدن - دراجات، آيفونات، برلين...
+- Section headings: الفئات / أفضل الاختيارات / إعلانات جديدة بالقرب منك
+- Gold pill: الذهب $102.45/g — popup lines as listed above (21k $102.45/g +1.13%, 24k $117.09/g +1.13%)
+- Dollar-lira pill: $ ⇄ ل.س 122 — popup lines as listed above (1 USD = 122 SYP; $100 = 12,183 ل.س)
+- English leftovers: listed above (brand "Sellbye", "$ USD", "SYP / USD / EUR", "(SYP)"/"USD" in popup, "$102.45/g", "Singapore", all listing titles)
+
+Fonts (read from the page's computed styles):
+
+- Every text element I checked (129 elements: h1, h2, header buttons, paragraphs, inputs, footer, buttons) uses the same stack: `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Noto Sans, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"`.
+- Sizes/weights: headline h1 44px / weight 800; subtext under it 14px / 400; search input 14px / 400; header pill buttons 14px / 600; the logo/home button 16px / 400.
+- A "Noto Kufi Arabic" font is declared on the page (multiple faces) and "Geist" / "Geist Mono" as well, but at the moment I checked all of them had status "unloaded", so Arabic text was not rendering in Noto Kufi Arabic — it falls back to the system stack above.
+- I did not read any explicit Arabic-specific font-family on individual elements beyond the shared stack; I could not find a separate Arabic font applied anywhere on the visible page.
+
+(1 more new browser run can start until one of the last 3 is 15 minutes old; continuing this one does not count.)
+
+=== ar footer/why keys ===
+189:  "footer.tagline":
+191:  "footer.categories": "الفئات الشائعة",
+192:  "footer.why": "لماذا Sellbye",
+193:  "footer.why1": "انتشار عالمي - من برلين إلى دمشق",
+194:  "footer.why2": "نصائح لقاء آمنة على كل إعلان",
+195:  "footer.why3": "اقتراحات أسعار بالذكاء الاصطناعي وردود فورية من البائعين",
+196:  "footer.why4": "المفضلة متزامنة في الوقت الفعلي",
+197:  "footer.copyright": "© {year} Sellbye - تطبيق سوق تجريبي.",
+368:  "lang.en": "English",
+369:  "lang.de": "Deutsch",
+370:  "lang.ar": "العربية",
+371:  "lang.tr": "Türkçe",
+372:  "lang.fr": "Français",
+373:  "lang.es": "Español",
+
+
+(no output)
+
+tsc-ok
+home 200
+
+
+src/lib/i18n/en.ts:33:  "header.language": "Language",
+src/lib/i18n/en.ts:51:  "currency.label": "Display currency",
+src/lib/i18n/en.ts:52:  "currency.aria": "Choose currency",
+src/lib/i18n/de.ts:33:  "header.language": "Sprache",
+src/lib/i18n/de.ts:51:  "currency.label": "Anzeigewährung",
+src/lib/i18n/de.ts:52:  "currency.aria": "Währung wählen",
+src/lib/i18n/ar.ts:33:  "header.language": "اللغة",
+src/lib/i18n/ar.ts:51:  "currency.label": "عملة العرض",
+src/lib/i18n/ar.ts:52:  "currency.aria": "اختيار العملة",
+src/lib/i18n/tr.ts:33:  "header.language": "Dil",
+src/lib/i18n/tr.ts:51:  "currency.label": "Görüntüleme para birimi",
+src/lib/i18n/tr.ts:52:  "currency.aria": "Para birimi seç",
+src/lib/i18n/fr.ts:33:  "header.language": "Langue",
+src/lib/i18n/fr.ts:51:  "currency.label": "Devise d'affichage",
+src/lib/i18n/fr.ts:52:  "currency.aria": "Choisir la devise",
+src/lib/i18n/es.ts:33:  "header.language": "Idioma",
+src/lib/i18n/es.ts:51:  "currency.label": "Moneda de visualización",
+src/lib/i18n/es.ts:52:  "currency.aria": "Elegir moneda",
+
+
+ok
+src/lib/i18n/ar.ts:33:  "header.language": "اللغة",
+src/lib/i18n/ar.ts:51:  "currency.label": "العملة",
+src/lib/i18n/de.ts:33:  "header.language": "Sprache",
+src/lib/i18n/de.ts:51:  "currency.label": "Währung",
+src/lib/i18n/en.ts:33:  "header.language": "Language",
+src/lib/i18n/en.ts:51:  "currency.label": "Currency",
+tsc-ok
+
+
+            </DropdownMenu>
+
+            {/* Language switcher (hidden on phones - also in the profile menu) */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="press hidden size-9 rounded-full sm:inline-flex"
+                  aria-label={t("header.language")}
+                >
+                  <Languages className="size-4.5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <LanguageMenuContent
+                language={language}
+                setLanguage={changeLanguage}
+                label={t("header.language")}
+              />
+            </DropdownMenu>
+
+            {/* Theme toggle (hidden on phones - available in the profile menu) */}
+            <Button
+              variant="ghost"
+              size="icon"
+              className="press hidden size-9 rounded-full sm:inline-flex"
+              aria-label={t("header.themeToggle")}
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+
+
+ok
+tsc-ok
+home 200
+
+
+29:  "header.searchPlaceholder": "Anzeigen oder Städte suchen – Fahrräder, iPhones, Berlin...",
+30:  "header.searchPlaceholderMobile": "Anzeigen oder Städte suchen...",
+113:  "search.filters": "Filter",
+114:  "search.category": "Kategorie",
+115:  "search.allCategories": "Alle Kategorien",
+116:  "search.condition": "Zustand",
+117:  "search.priceRange": "Preisspanne",
+118:  "search.min": "Min",
+119:  "search.max": "Max",
+120:  "search.clearFilters": "Alle Filter löschen",
+121:  "search.allAds": "Alle Anzeigen",
+122:  "search.searching": "Suche läuft...",
+=== usages ===
+
+
+src/components/marketplace/header.tsx:204:                placeholder={t("header.searchPlaceholder")}
+src/components/marketplace/header.tsx:206:                aria-label={t("header.searchPlaceholderMobile")}
+src/components/marketplace/header.tsx:403:              placeholder={t("header.searchPlaceholderMobile")}
+src/components/marketplace/header.tsx:405:              aria-label={t("header.searchPlaceholderMobile")}
+src/components/marketplace/views/home-view.tsx:121:                placeholder={t("header.searchPlaceholder")}
+src/components/marketplace/views/home-view.tsx:122:                aria-label={t("header.searchPlaceholderMobile")}
+=== hero input placeholder ===
+121:                placeholder={t("header.searchPlaceholder")}
+123:                className="h-12 w-full rounded-full border border-border/80 bg-background/80 ps-11 pe-4 text-sm shadow-[var(--shadow-1)] outline-none backdrop-blur transition-all placeholder:text-muted-foreground focus:border-primary/50 focus:bg-background focus:shadow-[0_0_0_4px_oklch(0.58_0.2_274/0.12)]"
+
+
+ok
+src/lib/i18n/de.ts:29:  "header.searchPlaceholder": "Städte, Autos, Laptops, Smartphones ......",
+src/lib/i18n/de.ts:30:  "header.searchPlaceholderMobile": "Städte, Autos, Laptops ...",
+src/lib/i18n/de.ts:41:  "location.searchPlaceholder": "Land oder Stadt suchen...",
+src/lib/i18n/ar.ts:29:  "header.searchPlaceholder": "مدن، سيارات، لابتوبات، هواتف ذكية ......",
+src/lib/i18n/ar.ts:30:  "header.searchPlaceholderMobile": "مدن، سيارات، لابتوبات ...",
+src/lib/i18n/ar.ts:41:  "location.searchPlaceholder": "ابحث عن بلد أو مدينة...",
+tsc-ok
+home 200
+
+
+Ethernet 2 192.168.56.1
+WLAN 192.168.0.220
+--- server läuft? ---
+200
+
+
+4:  output: "standalone",
+=== handy erreichbar? ===
+eigene IP: 200
+=== java/sdk ===
+openjdk version "17.0.21" 2026-10-20
+OpenJDK Runtime Environment Temurin-17.0.21+9 (build 17.0.21+9)
+ANDROID_HOME=nicht gesetzt
+build-tools
+emulator
+licenses
+
+
+build-tools
+emulator
+licenses
+platform-tools
+platforms
+sources
+=== build-tools ===
+34.0.0
+36.0.0
+=== platforms ===
+android-35
+android-37.0
+=== bubblewrap? ===
+nicht installiert
+
+
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  output: "standalone",
+  /* config options here */
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+  reactStrictMode: false,
+};
+
+export default nextConfig;
+=== manifest ===
+import type { MetadataRoute } from "next";
+
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: "Sellbye — Buy & Sell Worldwide",
+    short_name: "Sellbye",
+    description:
+      "Sellbye is the global classifieds marketplace: post ads, browse listings across the world's cities, chat with sellers in realtime.",
+    id: "/",
+    start_url: "/",
+    scope: "/",
+    display: "standalone",
+    orientation: "portrait",
+    background_color: "#ffffff",
+    theme_color: "#0f6bdf",
+    categories: ["shopping", "lifestyle"],
+    icons: [
+      {
+        src: "/icons/icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icons/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icons/icon-512-maskable.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
+      },
+    ],
+  };
+}
+
+
+ok
+tsc-ok
+
+
+npm warn deprecated @types/gapi.client.androidpublisher@3.0.2: use @types/gapi.client.androidpublisher-v3 instead; see https://github.com/Maxim-Mazurok/google-api-typings-generator/issues/652 for details
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+
+added 303 packages in 43s
+
+
+[35m,-----.        ,--.  ,--.  ,--.[39m
+[35m|  |) /_,--.,--|  |-.|  |-.|  |,---.,--.   ,--,--.--.,--,--.,---.[39m
+[35m|  .-.  |  ||  | .-. | .-. |  | .-. |  |.'.|  |  .--' ,-.  | .-. |[39m
+[35m|  '--' '  ''  | `-' | `-' |  \   --|   .'.   |  |  \ '-'  | '-' '[39m
+[35m`------' `----' `---' `---'`--'`----'--'   '--`--'   `--`--|  |-'[39m
+[35m                                                           `--'    [39m
+? Do you want Bubblewrap to install the JDK (recommended)?
+  (Enter "No" to use your own JDK 17 installation) (Y/n) [57D[57C[2K[1A[2K[G? Do you want Bubblewrap to install the JDK (recommended)?
+  (Enter "No" to use your own JDK 17 installation) (Y/n) y[58D[58C[2K[1A[2K[G? Do you want Bubblewrap to install the JDK (recommended)?
+  (Enter "No" to use your own JDK 17 installation) Yes[54D[54C
+Downloading JDK 17 to C:\Users\OmarB\.bubblewrap\jdk
+Downloading the JDK 17 Sources...
+Decompressing the JDK 17 Sources...
+Downloading the JDK 17 Binaries...
+Decompressing the JDK 17 Binaries...
+? Do you want Bubblewrap to install the Android SDK (recommended)?
+  (Enter "No" to use your own Android SDK installation) (Y/n) [62D[62Cnode:internal/readline/interface:564
+      throw new ERR_USE_AFTER_CLOSE('readline');
+      ^
+
+Error [ERR_USE_AFTER_CLOSE]: readline was closed
+    at Interface.pause (node:internal/readline/interface:564:13)
+    at PromptUI.close (C:\tmp\apk\node_modules\inquirer\lib\ui\baseUI.js:56:13)
+    at PromptUI.onForceClose (C:\tmp\apk\node_modules\inquirer\lib\ui\baseUI.js:34:10)
+    at process.emit (node:events:509:28) {
+  code: 'ERR_USE_AFTER_CLOSE'
+}
+
+Node.js v24.19.0
+
+
+jdk-17.0.11+9
+jdk17u-jdk-17.0.11-9
+[35m,-----.        ,--.  ,--.  ,--.[39m
+[35m|  |) /_,--.,--|  |-.|  |-.|  |,---.,--.   ,--,--.--.,--,--.,---.[39m
+[35m|  .-.  |  ||  | .-. | .-. |  | .-. |  |.'.|  |  .--' ,-.  | .-. |[39m
+[35m|  '--' '  ''  | `-' | `-' |  \   --|   .'.   |  |  \ '-'  | '-' '[39m
+[35m`------' `----' `---' `---'`--'`----'--'   '--`--'   `--`--|  |-'[39m
+[35m                                                           `--'    [39m
+? Do you want Bubblewrap to install the Android SDK (recommended)?
+  (Enter "No" to use your own Android SDK installation) (Y/n) [62D[62C[2K[1A[2K[G? Do you want Bubblewrap to install the Android SDK (recommended)?
+  (Enter "No" to use your own Android SDK installation) (Y/n) n[63D[63C[2K[1A[2K[G? Do you want Bubblewrap to install the Android SDK (recommended)?
+  (Enter "No" to use your own Android SDK installation) No[58D[58C
+n
+? Path to your existing Android SDK: [37D[37Cnode:internal/readline/interface:564
+      throw new ERR_USE_AFTER_CLOSE('readline');
+      ^
+
+Error [ERR_USE_AFTER_CLOSE]: readline was closed
+    at Interface.pause (node:internal/readline/interface:564:13)
+    at PromptUI.close (C:\tmp\apk\node_modules\inquirer\lib\ui\baseUI.js:56:13)
+    at PromptUI.onForceClose (C:\tmp\apk\node_modules\inquirer\lib\ui\baseUI.js:34:10)
+    at process.emit (node:events:509:28) {
+  code: 'ERR_USE_AFTER_CLOSE'
+}
+
+Node.js v24.19.0
+
+
+[35m,-----.        ,--.  ,--.  ,--.[39m
+[35m|  |) /_,--.,--|  |-.|  |-.|  |,---.,--.   ,--,--.--.,--,--.,---.[39m
+[35m|  .-.  |  ||  | .-. | .-. |  | .-. |  |.'.|  |  .--' ,-.  | .-. |[39m
+[35m|  '--' '  ''  | `-' | `-' |  \   --|   .'.   |  |  \ '-'  | '-' '[39m
+[35m`------' `----' `---' `---'`--'`----'--'   '--`--'   `--`--|  |-'[39m
+[35m                                                           `--'    [39m
+? Do you want Bubblewrap to install the Android SDK (recommended)?
+  (Enter "No" to use your own Android SDK installation) (Y/n) [62D[62C[2K[1A[2K[G? Do you want Bubblewrap to install the Android SDK (recommended)?
+  (Enter "No" to use your own Android SDK installation) (Y/n) n[63D[63C[2K[1A[2K[G? Do you want Bubblewrap to install the Android SDK (recommended)?
+  (Enter "No" to use your own Android SDK installation) No[58D[58C
+C:/Users/OmarB/AppData/Local/Android/Sdk
+n
+? Path to your existing Android SDK: [37D[37Cnode:internal/readline/interface:564
+      throw new ERR_USE_AFTER_CLOSE('readline');
+      ^
+
+Error [ERR_USE_AFTER_CLOSE]: readline was closed
+    at Interface.pause (node:internal/readline/interface:564:13)
+    at PromptUI.close (C:\tmp\apk\node_modules\inquirer\lib\ui\baseUI.js:56:13)
+    at PromptUI.onForceClose (C:\tmp\apk\node_modules\inquirer\lib\ui\baseUI.js:34:10)
+    at process.emit (node:events:509:28) {
+  code: 'ERR_USE_AFTER_CLOSE'
+}
+
+Node.js v24.19.0
+
+
+README.md
+bin
+dist
+package.json
+index.d.ts
+index.js
+lib
+
+
+AndroidSdkToolsInstaller.d.ts
+AndroidSdkToolsInstaller.js
+Cli.d.ts
+Cli.js
+JdkInstaller.d.ts
+JdkInstaller.js
+Prompt.d.ts
+Prompt.js
+cmds
+config.d.ts
+config.js
+constants.d.ts
+constants.js
+inputHelpers.d.ts
+inputHelpers.js
+pwaValidationHelper.d.ts
+pwaValidationHelper.js
+strings.d.ts
+strings.js
+
+
+30:const DEFAULT_CONFIG_NAME = 'config.json';
+33:const LEGACY_CONFIG_NAME = 'llama-pack-config.json';
+37:async function configAndroidSdk(prompt = new Prompt_1.InquirerPrompt()) {
+58:async function configureJdk(prompt = new Prompt_1.InquirerPrompt()) {
+75:    // No new named config file found.
+78:    // Old named config file found - rename it and its folder.
+79:    log.info('An old named config file was found, changing it now');
+94:async function loadOrCreateConfig(log = new core_1.ConsoleLog('config'), prompt = new Prompt_1.InquirerPrompt(), path) {
+95:    let configPath;
+98:        configPath = exports.DEFAULT_CONFIG_FILE_PATH;
+101:        configPath = path;
+103:    let config = await core_1.Config.loadConfig(configPath);
+104:    if (!config) {
+105:        config = new core_1.Config('', '');
+106:        config.saveConfig(configPath);
+108:    if (!config.jdkPath) {
+109:        const jdkPath = await configureJdk(prompt);
+110:        config.jdkPath = jdkPath;
+111:        await config.saveConfig(configPath);
+113:    if (!config.androidSdkPath) {
+=== cmds ===
+build.d.ts
+build.js
+doctor.d.ts
+doctor.js
+fingerprint.d.ts
+fingerprint.js
+help.d.ts
+help.js
+init.d.ts
+init.js
+install.d.ts
+install.js
+merge.d.ts
+merge.js
+play.d.ts
+play.js
+shared.d.ts
+shared.js
+update.d.ts
+update.js
+updateConfig.d.ts
+updateConfig.js
+validate.d.ts
+validate.js
+version.d.ts
+version.js
+
+
+const fs_1 = require("fs");
+const strings_1 = require("./strings");
+const fs_2 = require("fs");
+const Prompt_1 = require("./Prompt");
+const DEFAULT_CONFIG_FOLDER = (0, path_1.join)((0, os_1.homedir)(), '.bubblewrap');
+const DEFAULT_CONFIG_NAME = 'config.json';
+exports.DEFAULT_CONFIG_FILE_PATH = (0, path_1.join)(DEFAULT_CONFIG_FOLDER, DEFAULT_CONFIG_NAME);
+const LEGACY_CONFIG_FOLDER = (0, path_1.join)((0, os_1.homedir)(), '.llama-pack');
+const LEGACY_CONFIG_NAME = 'llama-pack-config.json';
+const LEGACY_CONFIG_FILE_PATH = (0, path_1.join)(LEGACY_CONFIG_FOLDER, LEGACY_CONFIG_NAME);
+const DEFAULT_JDK_FOLDER = (0, path_1.join)(DEFAULT_CONFIG_FOLDER, 'jdk');
+const DEFAULT_SDK_FOLDER = (0, path_1.join)(DEFAULT_CONFIG_FOLDER, 'android_sdk');
+async function configAndroidSdk(prompt = new Prompt_1.InquirerPrompt()) {
+    const sdkInstallRequest = await prompt.promptConfirm(strings_1.enUS.promptInstallSdk, true);
+    let sdkPath;
+    if (!sdkInstallRequest) {
+=== DEFAULT_CONFIG_FILE_PATH ===
+18:exports.DEFAULT_CONFIG_FILE_PATH = void 0;
+31:exports.DEFAULT_CONFIG_FILE_PATH = (0, path_1.join)(DEFAULT_CONFIG_FOLDER, DEFAULT_CONFIG_NAME);
+73:    if ((0, fs_1.existsSync)(exports.DEFAULT_CONFIG_FILE_PATH))
+
+
+{
+  "jdkPath": "C:\\Users\\OmarB\\.bubblewrap\\jdk\\jdk-17.0.11+9",
+  "androidSdkPath": "C:\\Users\\OmarB\\AppData\\Local\\Android\\Sdk"
+}
+---
+C:/Users/OmarB/.bubblewrap/jdk/jdk-17.0.11+9/bin/java.exe
+java ok
+
+
+[35m,-----.        ,--.  ,--.  ,--.[39m
+[35m|  |) /_,--.,--|  |-.|  |-.|  |,---.,--.   ,--,--.--.,--,--.,---.[39m
+[35m|  .-.  |  ||  | .-. | .-. |  | .-. |  |.'.|  |  .--' ,-.  | .-. |[39m
+[35m|  '--' '  ''  | `-' | `-' |  \   --|   .'.   |  |  \ '-'  | '-' '[39m
+[35m`------' `----' `---' `---'`--'`----'--'   '--`--'   `--`--|  |-'[39m
+[35m                                                           `--'    [39m
+Initializing application from Web Manifest:
+	-  [36mhttp://192.168.0.220:3000/manifest.webmanifest[39m
+? Directory [36mC:\tmp\apk\sellbye[39m does not exist. Do you want to create it now? 
+(Y/n) [1A[6D[83C[1Bnode:internal/readline/interface:564
+      throw new ERR_USE_AFTER_CLOSE('readline');
+      ^
+
+Error [ERR_USE_AFTER_CLOSE]: readline was closed
+    at Interface.pause (node:internal/readline/interface:564:13)
+    at PromptUI.close (C:\tmp\apk\node_modules\inquirer\lib\ui\baseUI.js:56:13)
+    at PromptUI.onForceClose (C:\tmp\apk\node_modules\inquirer\lib\ui\baseUI.js:34:10)
+    at process.emit (node:events:509:28) {
+  code: 'ERR_USE_AFTER_CLOSE'
+}
+
+Node.js v24.19.0
+
+
+[35m,-----.        ,--.  ,--.  ,--.[39m
+[35m|  |) /_,--.,--|  |-.|  |-.|  |,---.,--.   ,--,--.--.,--,--.,---.[39m
+[35m|  .-.  |  ||  | .-. | .-. |  | .-. |  |.'.|  |  .--' ,-.  | .-. |[39m
+[35m|  '--' '  ''  | `-' | `-' |  \   --|   .'.   |  |  \ '-'  | '-' '[39m
+[35m`------' `----' `---' `---'`--'`----'--'   '--`--'   `--`--|  |-'[39m
+[35m                                                           `--'    [39m
+Initializing application from Web Manifest:
+	-  [36mhttp://192.168.0.220:3000/manifest.webmanifest[39m
+[1m[33mWARNING: [39m[22mTrusted Web Activities are currently incompatible with applications
+targeting children under the age of 13. Check out the Play for Families
+policies to learn more.
+[36mhttps://play.google.com/console/about/families/[39m
+[4m[24m
+[4mWeb app details [32m(1/5)[39m[24m
+
+The application generated by Bubblewrap will open a Progressive Web App when
+started from the Android launcher. Please enter the following details about
+the PWA:
+  
+	- [1mDomain:[22m the domain / origin where the PWA is hosted. 
+	  Example: [36mexample.com[39m
+
+	- [1mURL path:[22m an URL path relative to the root of the origin,
+	  opened when the application is started from the home screen.
+	  Examples:
+
+		- To open [3mhttps://example.com/[23m: [36m/[39m
+		- To open [3mhttps://example.com/path-to-pwa/[23m: [36m/path-to-pwa/[39m
+
+? Domain: (192.168.0.220:3000) [31D[31Cnode:internal/readline/interface:564
+      throw new ERR_USE_AFTER_CLOSE('readline');
+      ^
+
+Error [ERR_USE_AFTER_CLOSE]: readline was closed
+    at Interface.pause (node:internal/readline/interface:564:13)
+    at PromptUI.close (C:\tmp\apk\node_modules\inquirer\lib\ui\baseUI.js:56:13)
+    at PromptUI.onForceClose (C:\tmp\apk\node_modules\inquirer\lib\ui\baseUI.js:34:10)
+    at process.emit (node:events:509:28) {
+  code: 'ERR_USE_AFTER_CLOSE'
+}
+
+Node.js v24.19.0
+
+
+Command aborted
+
+=== prisma models ===
+10:model User {
+31:model Category {
+48:model Listing {
+77:model Favorite {
+88:model Conversation {
+106:model Message {
+119:model GoldPriceSnapshot {
+
+=== schema size ===
+127
+
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String?  @unique
+  /// scrypt hash "salt:hash" - null for demo/guest identities.
+  passwordHash String?
+  /// Preferred UI language (en | de | ar | tr | fr | es).
+  language  String   @default("en")
+  city      String   @default("")
+  country   String   @default("")
+  isDemoSeller Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  listings               Listing[]
+  favorites              Favorite[]
+  messages               Message[]
+  conversationsAsBuyer   Conversation[] @relation("buyer")
+  conversationsAsSeller  Conversation[] @relation("seller")
+}
+
+model Category {
+  id   String @id @default(cuid())
+  slug String @unique
+  name String
+  icon String
+  /// Path of slugs from the top level, e.g. "fashion/women/shoes".
+  path  String @default("")
+  /// 1 = top level, 2 = subcategory, 3 = leaf.
+  depth Int    @default(1)
+  /// Localized names as a JSON object: {"en":"...","de":"...","ar":"..."}.
+  names String @default("{}")
+
+  listings Listing[]
+
+  @@index([path])
+}
+
+model Listing {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  price       Float
+  currency    String   @default("EUR")
+  priceType   String   @default("fixed")
+  condition   String   @default("good")
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+  sellerId    String
+  seller      User     @relation(fields: [sellerId], references: [id])
+  city        String
+  country     String
+  images      String   @default("[]")
+  status      String   @default("active")
+  views       Int      @default(0)
+  featured    Boolean  @default(false)
+  delivery    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  favorites     Favorite[]
+  conversations Conversation[]
+
+  @@index([categoryId])
+  @@index([status, createdAt])
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  listingId String
+  listing   Listing  @relation(fields: [listingId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([userId, listingId])
+}
+
+model Conversation {
+  id            String   @id @default(cuid())
+  listingId     String
+  listing       Listing  @relation(fields: [listingId], references: [id])
+  buyerId       String
+  buyer         User     @relation("buyer", fields: [buyerId], references: [id])
+  sellerId      String
+  seller        User     @relation("seller", fields: [sellerId], references: [id])
+  buyerReadAt   DateTime?
+  sellerReadAt  DateTime?
+  lastMessageAt DateTime @default(now())
+  createdAt     DateTime @default(now())
+
+  messages Message[]
+
+  @@unique([listingId, buyerId])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  senderId       String
+  sender         User         @relation(fields: [senderId], references: [id])
+  content        String
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+/// Historical spot prices used to derive 24h change for the gold ticker.
+model GoldPriceSnapshot {
+  id          String   @id @default(cuid())
+  metal       String // "XAU" (gold) | "XAG" (silver)
+  usdPerOunce Float
+  source      String   @default("gold-api.com")
+  fetchedAt   DateTime @default(now())
+
+  @@index([metal, fetchedAt])
+}
+
+
+=== API routes ===
+ai/price
+auth/login
+auth/logout
+auth/register
+categories
+conversations
+conversations/[id]
+conversations/[id]/messages
+favorites
+gold-price
+listings
+listings/[id]
+listings/[id]/view
+me
+route.ts
+
+=== views ===
+chats-view.tsx
+favorites-view.tsx
+home-view.tsx
+listing-detail.tsx
+my-ads-view.tsx
+post-ad-view.tsx
+search-view.tsx
+
+=== package.json deps ===
+{
+ "@dnd-kit/core": "^6.3.1",
+ "@dnd-kit/sortable": "^10.0.0",
+ "@dnd-kit/utilities": "^3.2.2",
+ "@hookform/resolvers": "^5.1.1",
+ "@mdxeditor/editor": "^3.39.1",
+ "@prisma/client": "^6.11.1",
+ "@radix-ui/react-accordion": "^1.2.11",
+ "@radix-ui/react-alert-dialog": "^1.1.14",
+ "@radix-ui/react-aspect-ratio": "^1.1.7",
+ "@radix-ui/react-avatar": "^1.1.10",
+ "@radix-ui/react-checkbox": "^1.3.2",
+ "@radix-ui/react-collapsible": "^1.1.11",
+ "@radix-ui/react-context-menu": "^2.2.15",
+ "@radix-ui/react-dialog": "^1.1.14",
+ "@radix-ui/react-dropdown-menu": "^2.1.15",
+ "@radix-ui/react-hover-card": "^1.1.14",
+ "@radix-ui/react-label": "^2.1.7",
+ "@radix-ui/react-menubar": "^1.1.15",
+ "@radix-ui/react-navigation-menu": "^1.2.13",
+ "@radix-ui/react-popover": "^1.1.14",
+ "@radix-ui/react-progress": "^1.1.7",
+ "@radix-ui/react-radio-group": "^1.3.7",
+ "@radix-ui/react-scroll-area": "^1.2.9",
+ "@radix-ui/react-select": "^2.2.5",
+ "@radix-ui/react-separator": "^1.1.7",
+ "@radix-ui/react-slider": "^1.3.5",
+ "@radix-ui/react-slot": "^1.2.3",
+ "@radix-ui/react-switch": "^1.2.5",
+ "@radix-ui/react-tabs": "^1.1.12",
+ "@radix-ui/react-toast": "^1.2.14",
+ "@radix-ui/react-toggle": "^1.1.9",
+ "@radix-ui/react-toggle-group": "^1.1.10",
+ "@radix-ui/react-tooltip": "^1.2.7",
+ "@reactuses/core": "^6.0.5",
+ "@tanstack/react-query": "^5.82.0",
+ "@tanstack/react-table": "^8.21.3",
+ "class-variance-authority": "^0.7.1",
+ "clsx": "^2.1.1",
+ "cmdk": "^1.1.1",
+ "date-fns": "^4.1.0",
+ "embla-carousel-react": "^8.6.0",
+ "framer-motion": "^12.23.2",
+ "input-otp": "^1.4.2",
+ "lucide-react": "^0.525.0",
+ "next": "^16.1.1",
+ "next-auth": "^4.24.11",
+ "next-intl": "^4.3.4",
+ "next-themes": "^0.4.6",
+ "prisma": "^6.11.1",
+ "react": "^19.0.0",
+ "react-day-picker": "^9.8.0",
+ "react-dom": "^19.0.0",
+ "react-hook-form": "^7.60.0",
+ "react-markdown": "^10.1.0",
+ "react-resizable-panels": "^3.0.3",
+ "react-syntax-highlighter": "^15.6.1",
+ "recharts": "^2.15.4",
+ "sharp": "^0.34.3",
+ "socket.io": "^4.8.4",
+ "socket.io-client": "^4.8.4",
+ "sonner": "^2.0.6",
+ "tailwind-merge": "^3.3.1",
+ "tailwindcss-animate": "^1.0.7",
+ "uuid": "^11.1.0",
+ "vaul": "^1.1.2",
+ "z-ai-web-dev-sdk": "^0.0.18",
+ "zod": "^4.0.2",
+ "zustand": "^5.0.6"
+}
+
+
+{
+ "@tailwindcss/postcss": "^4",
+ "@types/react": "^19",
+ "@types/react-dom": "^19",
+ "bun-types": "^1.3.4",
+ "eslint": "^9",
+ "eslint-config-next": "^16.1.1",
+ "tailwindcss": "^4",
+ "tw-animate-css": "^1.3.5",
+ "typescript": "^5"
+}
+scripts: {
+ "dev": "next dev -p 3000 2>&1 | tee dev.log",
+ "build": "next build && cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/",
+ "start": "NODE_ENV=production bun .next/standalone/server.js 2>&1 | tee server.log",
+ "lint": "eslint .",
+ "db:push": "prisma db push --accept-data-loss",
+ "db:generate": "prisma generate",
+ "db:migrate": "prisma migrate dev",
+ "db:reset": "prisma migrate reset"
+}
+=== chat service ===
+bun.lock
+index.ts
+package.json
+=== src/lib ===
+ai.ts
+api-client.ts
+auth.ts
+broadcast.ts
+category-tree.ts
+chat-service.ts
+chat-socket.ts
+cities.ts
+currency.ts
+db.ts
+dto.ts
+format.ts
+i18n
+icons.ts
+image.ts
+place-names.ts
+types.ts
+utils.ts
+
+
+=== hooks ===
+use-debounced-value.ts
+use-i18n.ts
+use-marketplace.ts
+use-mobile.ts
+use-toast.ts
+
+=== store ===
+15:export interface Route {
+16:  view: View;
+22:interface AppState {
+23:  ready: boolean;
+30:  language: Lang;
+31:  currency: Currency;
+33:  location: string | null;
+36:  route: Route;
+37:  history: Route[];
+51:  navigate: (route: Route) => void;
+52:  back: () => void;
+57:interface PersistedPrefs {
+86:  ready: false,
+91:  language: "en",
+92:  currency: "USD",
+93:  location: null,
+95:  route: { view: "home" },
+96:  history: [],
+148:  navigate: (route) => {
+157:  back: () => {
+
+=== category counts ===
+4
+
+
+root: 16 | alle: 154
+electronics, phones-tablets, computers, fashion, vehicles, property, services, diy-tools, kitchen-dining, animals, agriculture, food, furniture, lessons, sports, free
+=== Views ===
+6:export type View =
+  | "post"
+  | "chats"
+  | "favorites"
+  | "myads";
+
+export interface Route {
+  view: View;
+  listingId?: string;
+  conversationId?: string;
+  categorySlug?: string;
+}
+
+interface AppState {
+
+
+import { create } from "zustand";
+import { findCity } from "@/lib/cities";
+import { isLang, type Lang } from "@/lib/i18n";
+import type { Currency, UserDTO } from "@/lib/types";
+
+export type View =
+  | "home"
+  | "search"
+  | "detail"
+  | "post"
+=== i18n index (Sprachen) ===
+1:import { en, type Dict, type TKey } from "./en";
+2:import { de } from "./de";
+3:import { ar } from "./ar";
+4:import { tr } from "./tr";
+5:import { fr } from "./fr";
+6:import { es } from "./es";
+8:export const LANGUAGES = ["en", "de", "ar", "tr", "fr", "es"] as const;
+12:export const DICTIONARIES: Record<Lang, Dict> = { en, de, ar, tr, fr, es };
+=== components ===
+auth-dialog.tsx
+bottom-nav.tsx
+brand.tsx
+chat-thread.tsx
+footer.tsx
+gold-price-dropdown.tsx
+header.tsx
+listing-card.tsx
+marketplace-app.tsx
+profile-dialog.tsx
+service-worker-registration.tsx
+syp-rate-dropdown.tsx
+use-reveal.ts
+views
+
+
+     7768 total
+=== LOC pro Bereich ===
+lib: 2108
+i18n: 2286
+components: 4627
+api: 1428
+ui(shadcn): 5408
+chat-service: 181 mini-services/chat-service/index.ts
+
+
+/**
+ * Lightweight session auth for Sellbye (no external dependency).
+ *
+ * - Passwords: scrypt with random salt, stored as "salt:hash".
+ * - Sessions: HMAC-signed stateless token in an httpOnly cookie
+ *   ("userId.expiry.signature"), 30 day TTL.
+ */
+import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "crypto";
+import type { NextRequest } from "next/server";
+
+export const SESSION_COOKIE = "sellbye_session";
+export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+const SECRET =
+  process.env.AUTH_SECRET ?? "sellbye-local-dev-secret-change-in-production";
+
+/* ------------------------------ passwords ------------------------------- */
+
+export function hashPassword(password: string): string {
+  const salt = randomBytes(16).toString("hex");
+  const hash = scryptSync(password, salt, 64).toString("hex");
+  return `${salt}:${hash}`;
+}
+
+export function verifyPassword(password: string, stored: string | null): boolean {
+  if (!stored) return false;
+  const [salt, hash] = stored.split(":");
+  if (!salt || !hash) return false;
+  const expected = Buffer.from(hash, "hex");
+  const actual = scryptSync(password, salt, 64);
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+}
+
+/* ------------------------------- sessions -------------------------------- */
+
+function sign(payload: string): string {
+  return createHmac("sha256", SECRET).update(payload).digest("base64url");
+}
+
+export function createSessionToken(userId: string): string {
+=== image.ts ===
+/** Client-side image helpers for ad photos (resized data URLs). */
+
+export const MAX_AD_IMAGES = 6;
+
+export async function fileToResizedDataUrl(
+  file: File,
+  maxEdge = 1000,
+  quality = 0.75,
+): Promise<string> {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(new Error("Could not read file"));
+    reader.readAsDataURL(file);
+  });
+
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("Could not decode image"));
+
+
+import { createServer, type IncomingMessage, type ServerResponse } from 'http'
+import { Server, type Socket } from 'socket.io'
+
+const PORT = 3003
+
+type RequestListener = (req: IncomingMessage, res: ServerResponse) => void
+
+const respondJson = (res: ServerResponse, statusCode: number, payload: unknown) => {
+  const body = JSON.stringify(payload)
+  res.writeHead(statusCode, {
+    'Content-Type': 'application/json',
+    'Content-Length': Buffer.byteLength(body),
+  })
+  res.end(body)
+}
+
+const isRestRequest = (req: IncomingMessage) => {
+  if (req.method === 'GET' && req.url === '/health') return true
+  if (req.method === 'POST' && req.url === '/emit') return true
+  return false
+}
+
+// REST endpoints served over the same port as the socket.io server
+const handleRest = (req: IncomingMessage, res: ServerResponse) => {
+  // Health check endpoint
+  if (req.method === 'GET' && req.url === '/health') {
+    return respondJson(res, 200, { ok: true, service: 'chat-service' })
+  }
+
+  // Broadcast endpoint: POST /emit { room, event, data }
+=== broadcast.ts ===
+/**
+ * Fire-and-forget broadcast to the realtime chat mini-service (port 3003).
+ * The Next.js API routes stay the source of truth (SQLite); this only pushes
+ * live events to connected browser clients. Failures are silently ignored so
+ * the app keeps working when the chat service is offline.
+ */
+export async function broadcastToRoom(
+  room: string,
+  event: string,
+  data: unknown,
+): Promise<void> {
+  try {
+    await fetch("http://127.0.0.1:3003/emit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },

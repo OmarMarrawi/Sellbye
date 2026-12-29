@@ -160,3 +160,464 @@
 .typing-dot:nth-child(3) {
   animation-delay: 0.3s;
 }
+
+/* ==========================================================================
+   Sellbye redesign layer — design tokens, glass, motion.
+   Appended so the shadcn base above stays intact; every token below is a
+   refinement (warmer neutrals, indigo/amber brand, shared motion curve).
+   ========================================================================== */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+  --color-highlight: var(--highlight);
+  --color-success: var(--success);
+  --radius-2xl: calc(var(--radius) + 10px);
+  --radius-3xl: calc(var(--radius) + 18px);
+}
+
+:root {
+  --radius: 0.875rem;
+
+  /* Amazon-inspirierte Palette: hellgrauer Grund (#EAEDED), weiße Karten,
+     dunkles Marineblau (#232F3E) als Kopfleiste, Orange (#FF9900) als
+     Such-Akzent, Gelb (#FFD814) als Inserieren-Knopf, Blaugrün (#007185)
+     für Standortangaben, Grün (#067D62) für "Verfügbar". */
+  --background: oklch(0.938 0.006 197);
+  --foreground: oklch(0.145 0.008 250);
+  --surface: oklch(1 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0.008 250);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0.008 250);
+
+  /* Marineblau als Marke: Kopfleiste, aktive Symbole, Primärflächen. */
+  --primary: oklch(0.29 0.032 254);
+  --primary-foreground: oklch(0.99 0.002 250);
+  --secondary: oklch(0.965 0.004 197);
+  --secondary-foreground: oklch(0.25 0.02 250);
+  --muted: oklch(0.965 0.004 197);
+  --muted-foreground: oklch(0.5 0.012 250);
+  --accent: oklch(0.962 0.008 197);
+  --accent-foreground: oklch(0.25 0.02 250);
+  /* Gelb: der Inserieren-Knopf und Hervorhebungen. */
+  --highlight: oklch(0.88 0.17 88);
+  /* Grün: "Verfügbar"-Abzeichen. */
+  --success: oklch(0.53 0.09 168);
+
+  --brand: oklch(0.29 0.032 254);
+  --brand-2: oklch(0.36 0.04 248);
+
+  --destructive: oklch(0.55 0.19 25);
+  --border: oklch(0.905 0.004 197);
+  --input: oklch(0.925 0.004 197);
+  --ring: oklch(0.29 0.032 254 / 45%);
+
+  --chart-1: oklch(0.29 0.032 254);
+  --chart-2: oklch(0.53 0.09 168);
+  --chart-3: oklch(0.88 0.17 88);
+  --chart-4: oklch(0.62 0.1 210);
+  --chart-5: oklch(0.72 0.16 55);
+
+  --sidebar: oklch(0.985 0.003 197);
+  --sidebar-foreground: oklch(0.145 0.008 250);
+  --sidebar-primary: oklch(0.29 0.032 254);
+  --sidebar-primary-foreground: oklch(0.99 0.002 250);
+  --sidebar-accent: oklch(0.965 0.004 197);
+  --sidebar-accent-foreground: oklch(0.25 0.02 250);
+  --sidebar-border: oklch(0.905 0.004 197);
+  --sidebar-ring: oklch(0.29 0.032 254 / 45%);
+
+  /* Motion tokens: one easing curve, four durations, shared everywhere. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 420ms;
+  --dur-reveal: 640ms;
+
+  /* Elevation: soft, layered, cool-tinted — never a flat grey shadow. */
+  --shadow-1: 0 1px 2px oklch(0.3 0.02 250 / 7%), 0 2px 8px oklch(0.3 0.02 250 / 5%);
+  --shadow-2: 0 2px 6px oklch(0.3 0.02 250 / 8%), 0 12px 28px oklch(0.3 0.02 250 / 9%);
+  --shadow-3: 0 4px 12px oklch(0.3 0.02 250 / 9%), 0 24px 56px oklch(0.3 0.02 250 / 15%);
+  --shadow-brand: 0 6px 18px oklch(0.29 0.032 254 / 26%), 0 2px 6px oklch(0.29 0.032 254 / 16%);
+}
+
+.dark {
+  /* Nachtmodus in Marineblau: derselbe Grundton wie die Kopfleiste, damit
+     die App auch dunkel wie ein Marktplatz aussieht. */
+  --background: oklch(0.185 0.014 252);
+  --foreground: oklch(0.96 0.003 250);
+  --surface: oklch(0.225 0.016 252);
+  --card: oklch(0.235 0.017 252);
+  --card-foreground: oklch(0.96 0.003 250);
+  --popover: oklch(0.245 0.018 252);
+  --popover-foreground: oklch(0.96 0.003 250);
+
+  --primary: oklch(0.74 0.1 250);
+  --primary-foreground: oklch(0.18 0.02 252);
+  --secondary: oklch(0.28 0.014 252);
+  --secondary-foreground: oklch(0.94 0.003 250);
+  --muted: oklch(0.28 0.014 252);
+  --muted-foreground: oklch(0.72 0.01 250);
+  --accent: oklch(0.3 0.016 252);
+  --accent-foreground: oklch(0.96 0.003 250);
+  --highlight: oklch(0.84 0.16 88);
+  --success: oklch(0.72 0.1 168);
+
+  --brand: oklch(0.74 0.1 250);
+  --brand-2: oklch(0.68 0.11 240);
+
+  --destructive: oklch(0.68 0.17 25);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: oklch(0.74 0.1 250 / 60%);
+
+  --chart-1: oklch(0.74 0.1 250);
+  --chart-2: oklch(0.72 0.1 168);
+  --chart-3: oklch(0.84 0.16 88);
+  --chart-4: oklch(0.7 0.1 210);
+  --chart-5: oklch(0.72 0.15 55);
+
+  --sidebar: oklch(0.215 0.015 252);
+  --sidebar-foreground: oklch(0.96 0.003 250);
+  --sidebar-primary: oklch(0.74 0.1 250);
+  --sidebar-primary-foreground: oklch(0.18 0.02 252);
+  --sidebar-accent: oklch(0.28 0.014 252);
+  --sidebar-accent-foreground: oklch(0.94 0.003 250);
+  --sidebar-border: oklch(1 0 0 / 9%);
+  --sidebar-ring: oklch(0.74 0.1 250 / 60%);
+
+  --shadow-1: 0 1px 2px oklch(0 0 0 / 30%), 0 2px 8px oklch(0 0 0 / 22%);
+  --shadow-2: 0 2px 6px oklch(0 0 0 / 34%), 0 14px 32px oklch(0 0 0 / 32%);
+  --shadow-3: 0 6px 16px oklch(0 0 0 / 40%), 0 28px 64px oklch(0 0 0 / 45%);
+  --shadow-brand: 0 6px 20px oklch(0.74 0.1 250 / 30%), 0 2px 6px oklch(0.74 0.1 250 / 18%);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.022em;
+  }
+  ::selection {
+    background: oklch(0.29 0.032 254 / 18%);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* ---- Glassmorphism -----------------------------------------------------
+     Translucent fill + heavy blur + a 1px inset highlight on the top edge.
+     The inset highlight is what sells the "pane of glass" read. */
+  .glass {
+    background: oklch(1 0 0 / 62%);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 70%),
+      0 1px 2px oklch(0.3 0.05 265 / 5%);
+  }
+  .dark .glass {
+    background: oklch(0.22 0.023 265 / 62%);
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 8%),
+      0 1px 2px oklch(0 0 0 / 30%);
+  }
+  .glass-strong {
+    background: oklch(1 0 0 / 80%);
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+  }
+  .dark .glass-strong {
+    background: oklch(0.225 0.016 252 / 82%);
+  }
+
+  /* ---- Brand gradient + animated shift ----------------------------------- */
+  .bg-brand-gradient {
+    background-image: linear-gradient(
+      115deg,
+      var(--brand) 0%,
+      oklch(0.33 0.04 250) 55%,
+      var(--brand-2) 100%
+    );
+  }
+  .text-brand-gradient {
+    background-image: linear-gradient(
+      100deg,
+      var(--brand) 0%,
+      oklch(0.62 0.1 210) 60%,
+      oklch(0.72 0.16 55) 100%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: gradient-shift 9s ease-in-out infinite;
+  }
+
+  /* ---- Mesh / aurora backdrop (parallax layer, pure CSS) ----------------- */
+  .aurora {
+    position: absolute;
+    inset: -20% -10% auto -10%;
+    height: 120%;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(38% 46% at 18% 22%, oklch(0.29 0.032 254 / 16%) 0%, transparent 70%),
+      radial-gradient(34% 40% at 82% 8%, oklch(0.62 0.1 210 / 14%) 0%, transparent 70%),
+      radial-gradient(40% 42% at 62% 72%, oklch(0.88 0.17 88 / 22%) 0%, transparent 70%);
+    filter: blur(36px) saturate(120%);
+    animation: aurora-drift 22s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  .dark .aurora {
+    background:
+      radial-gradient(38% 46% at 18% 22%, oklch(0.74 0.1 250 / 22%) 0%, transparent 70%),
+      radial-gradient(34% 40% at 82% 8%, oklch(0.62 0.1 210 / 16%) 0%, transparent 70%),
+      radial-gradient(40% 42% at 62% 72%, oklch(0.84 0.16 88 / 14%) 0%, transparent 70%);
+  }
+  .dot-grid {
+    background-image: radial-gradient(currentColor 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  /* ---- Reveal on scroll (progressive enhancement) ------------------------
+     Hidden only once JS has confirmed IntersectionObserver (html.js-reveal),
+     so a no-JS visitor still sees every card. */
+  .js-reveal [data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    transition:
+      opacity var(--dur-reveal) var(--ease-out-expo),
+      transform var(--dur-reveal) var(--ease-out-expo);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .js-reveal [data-reveal].is-revealed {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ---- Card lift + gradient border on hover ------------------------------ */
+  .card-lift {
+    transition:
+      transform var(--dur-base) var(--ease-out-expo),
+      box-shadow var(--dur-base) var(--ease-out-expo),
+      border-color var(--dur-base) var(--ease-out-expo);
+  }
+  .card-lift:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-2);
+  }
+  .ring-gradient {
+    position: relative;
+  }
+  .ring-gradient::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2) 55%, var(--highlight));
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity var(--dur-base) var(--ease-out-expo);
+    pointer-events: none;
+  }
+  .ring-gradient:hover::after,
+  .ring-gradient:focus-visible::after {
+    opacity: 1;
+  }
+
+  /* ---- Shine sweep for primary buttons and featured cards ---------------- */
+  .shine {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .shine::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-120%) skewX(-18deg);
+    background: linear-gradient(90deg, transparent, oklch(1 0 0 / 28%), transparent);
+    transition: transform 720ms var(--ease-out-expo);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .shine:hover::before,
+  .shine:focus-visible::before {
+    transform: translateX(120%) skewX(-18deg);
+  }
+
+  /* ---- Press feedback: the micro-interaction people notice first --------- */
+  .press {
+    transition:
+      transform var(--dur-fast) var(--ease-spring),
+      box-shadow var(--dur-fast) var(--ease-out-expo),
+      background-color var(--dur-fast) var(--ease-out-expo);
+  }
+  .press:active {
+    transform: scale(0.97);
+  }
+
+  .animate-in-view {
+    animation: fade-up var(--dur-reveal) var(--ease-out-expo) both;
+  }
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+  .animate-heart-pop {
+    animation: heart-pop 420ms var(--ease-spring);
+  }
+  .skeleton-shimmer {
+    background: linear-gradient(
+      90deg,
+      var(--muted) 0%,
+      oklch(1 0 0 / 55%) 45%,
+      var(--muted) 90%
+    );
+    background-size: 220% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+  .dark .skeleton-shimmer {
+    background: linear-gradient(
+      90deg,
+      var(--muted) 0%,
+      oklch(1 0 0 / 8%) 45%,
+      var(--muted) 90%
+    );
+    background-size: 220% 100%;
+  }
+}
+
+@keyframes gradient-shift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes aurora-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-2%, 3%, 0) scale(1.06);
+  }
+  100% {
+    transform: translate3d(2%, -2%, 0) scale(1.03);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes heart-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.32);
+  }
+  70% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 120% 0;
+  }
+  to {
+    background-position: -120% 0;
+  }
+}
+
+/* Featured-card carousel: a soft fade at the trailing edge hints that the
+   row scrolls, instead of the cards being cut off mid-picture. */
+.edge-fade-x {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 16px,
+    #000 calc(100% - 56px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 16px,
+    #000 calc(100% - 56px),
+    transparent 100%
+  );
+}
+
+
+/* ---------------------------------------------------------------------------
+   Arabic typography
+   Geist carries no Arabic glyphs. When the UI runs in Arabic the whole tree
+   switches to Noto Kufi Arabic, which has the right letterforms and line
+   height for the script.
+   --------------------------------------------------------------------------- */
+html[lang="ar"] {
+  --font-sans: var(--font-arabic), var(--font-geist-sans), system-ui, sans-serif;
+}
+
+html[lang="ar"] body {
+  letter-spacing: 0;
+}
+
+/* Arabic needs more vertical room than Latin at the same size. */
+html[lang="ar"] h1,
+html[lang="ar"] h2,
+html[lang="ar"] h3 {
+  line-height: 1.45;
+}

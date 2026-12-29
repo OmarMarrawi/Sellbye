@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { suggestPrice } from "@/lib/ai";
+import { enforceRateLimit } from "@/lib/http";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,8 @@ const Schema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const limited = enforceRateLimit(req, "ai-price", 20, 60_000);
+  if (limited) return limited;
   try {
     const parsed = Schema.safeParse(await req.json());
     if (!parsed.success) {

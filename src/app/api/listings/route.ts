@@ -3,12 +3,18 @@ import { db } from "@/lib/db";
 import { z } from "zod";
 import { mapListing, viewerFavoriteIds } from "@/lib/dto";
 import type { SortOption } from "@/lib/types";
+import { categorySlugsForFilter } from "@/lib/category-tree";
+import { resolveActor } from "@/lib/auth";
+import { enforceRateLimit } from "@/lib/http";
+import { ACTIVE_COUNTRY_NAMES } from "@/lib/cities";
 
 export const dynamic = "force-dynamic";
 
 const VALID_SORTS: SortOption[] = ["newest", "price_asc", "price_desc", "popular"];
 
 export async function GET(req: NextRequest) {
+  const limited = enforceRateLimit(req, "listings-read", 600, 60_000);
+  if (limited) return limited;
   try {
     const sp = req.nextUrl.searchParams;
     const page = Math.max(1, Number(sp.get("page") ?? 1) || 1);
@@ -23,6 +29,10 @@ export async function GET(req: NextRequest) {
     const max = sp.get("max") ? Number(sp.get("max")) : undefined;
     const location = (sp.get("location") ?? "").trim();
     const country = (sp.get("country") ?? "").trim();
+    // Sellbye ist nur für Syrien und Deutschland geöffnet.
+    if (country && !(ACTIVE_COUNTRY_NAMES as readonly string[]).includes(country)) {
+      return NextResponse.json({ items: [], total: 0, page, pageSize, hasMore: false });
+    }
     const sellerId = sp.get("sellerId") ?? undefined;
     const excludeId = sp.get("excludeId") ?? undefined;
     const featured = sp.get("featured") === "1" ? true : undefined;
@@ -52,12 +62,17 @@ export async function GET(req: NextRequest) {
             ],
           }
         : {}),
-      ...(category ? { category: { is: { slug: category } } } : {}),
+      // A filter value is a category path ("fashion/women"); it matches the
+      // category row itself plus every direct child, so picking a parent
+      // still shows everything below it.
+      ...(category
+        ? { category: { is: { slug: { in: categorySlugsForFilter(category) } } } }
+        : {}),
       ...(conditions.length ? { condition: { in: conditions } } : {}),
       ...(min !== undefined && !Number.isNaN(min) ? { price: { gte: min } } : {}),
       ...(max !== undefined && !Number.isNaN(max) ? { price: { lte: max } } : {}),
       ...(location ? { city: { contains: location } } : {}),
-      ...(country ? { country } : {}),
+      country: country || { in: [...ACTIVE_COUNTRY_NAMES] },
       ...(sellerId ? { sellerId } : {}),
       ...(excludeId ? { id: { not: excludeId } } : {}),
       ...(featured !== undefined ? { featured } : {}),
@@ -106,7 +121,7 @@ const CreateSchema = z.object({
   title: z.string().trim().min(3).max(100),
   description: z.string().trim().min(10).max(5000),
   price: z.number().min(0).max(10_000_000),
-  currency: z.enum(["EUR", "USD", "GBP"]),
+  currency: z.enum(["EUR", "USD", "GBP", "SYP"]),
   priceType: z.enum(["fixed", "negotiable", "free", "swap"]),
   condition: z.enum(["new", "like_new", "good", "used"]),
   categorySlug: z.string().min(1),
@@ -117,6 +132,8 @@ const CreateSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  const limited = enforceRateLimit(req, "listing-create", 40, 10 * 60_000);
+  if (limited) return limited;
   try {
     const parsed = CreateSchema.safeParse(await req.json());
     if (!parsed.success) {
@@ -126,14 +143,22 @@ export async function POST(req: NextRequest) {
       );
     }
     const data = parsed.data;
+    if (!(ACTIVE_COUNTRY_NAMES as readonly string[]).includes(data.country)) {
+      return NextResponse.json({ error: "Unsupported country" }, { status: 400 });
+    }
+    const actor = resolveActor(req, data.userId);
+    if (!actor.ok) {
+      return NextResponse.json({ error: actor.error }, { status: actor.status });
+    }
 
-    const user = await db.user.findUnique({ where: { id: data.userId } });
+    const user = await db.user.findUnique({ where: { id: actor.userId } });
     if (!user) {
       return NextResponse.json({ error: "Unknown user" }, { status: 400 });
     }
-    const category = await db.category.findUnique({
-      where: { slug: data.categorySlug },
-    });
+    // The picker sends the category path; older clients send a plain slug.
+    const category =
+      (await db.category.findFirst({ where: { path: data.categorySlug } })) ??
+      (await db.category.findUnique({ where: { slug: data.categorySlug } }));
     if (!category) {
       return NextResponse.json({ error: "Unknown category" }, { status: 400 });
     }

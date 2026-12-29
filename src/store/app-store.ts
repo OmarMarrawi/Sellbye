@@ -15,6 +15,8 @@ export type View =
 export interface Route {
   view: View;
   listingId?: string;
+  /** When set, the post view opens in edit mode for this listing. */
+  editListingId?: string;
   conversationId?: string;
   categorySlug?: string;
 }
@@ -64,6 +66,21 @@ interface PersistedPrefs {
   locationTouched?: boolean;
 }
 
+/**
+ * Sprache des Nutzers aus dem Browser: Arabisch, wenn der Browser Arabisch
+ * bevorzugt, sonst Deutsch. Nur diese zwei Sprachen sind aktiv.
+ */
+export function detectBrowserLanguage(): Lang {
+  if (typeof navigator === "undefined") return "de";
+  const list = navigator.languages?.length ? navigator.languages : [navigator.language];
+  for (const raw of list) {
+    const code = String(raw).toLowerCase().split("-")[0];
+    if (code === "ar") return "ar";
+    if (code === "de") return "de";
+  }
+  return "de";
+}
+
 export function loadPrefs(): PersistedPrefs {
   if (typeof window === "undefined") return {};
   try {
@@ -88,7 +105,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   userName: null,
   userEmail: null,
   isLoggedIn: false,
-  language: "en",
+  language: "de",
   currency: "USD",
   location: null,
   locationCountry: null,

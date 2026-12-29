@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import {
   Eye,
   PackageOpen,
+  Pencil,
   RotateCcw,
   Tag,
   Trash2,
@@ -32,6 +33,7 @@ import { displayPrice } from "@/lib/currency";
 import { formatViews, timeAgo } from "@/lib/format";
 import { ListingCardSkeleton } from "../listing-card";
 import { useT } from "@/hooks/use-i18n";
+import { placeLabel } from "@/lib/place-names";
 import type { Lang } from "@/lib/i18n";
 
 export function MyAdsView() {
@@ -149,7 +151,7 @@ export function MyAdsView() {
                   </span>
                   <span>{timeAgo(l.createdAt, language as Lang)}</span>
                   <span className="hidden sm:inline">
-                    {l.city}, {l.country}
+                    {placeLabel(l.city, l.country, language)}
                   </span>
                 </p>
               </div>
@@ -176,6 +178,16 @@ export function MyAdsView() {
                     <RotateCcw className="size-3.5" /> {t("myads.activate")}
                   </Button>
                 )}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="rounded-full"
+                  onClick={() => navigate({ view: "post", editListingId: l.id })}
+                >
+                  <Pencil className="size-3.5" />
+                  <span className="hidden sm:inline">{t("myads.edit")}</span>
+                  <span className="sr-only sm:hidden">{t("myads.editAria")}</span>
+                </Button>
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
                     <Button

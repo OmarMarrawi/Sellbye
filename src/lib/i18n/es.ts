@@ -6,6 +6,8 @@ import type { Dict } from "./en";
 export const es: Dict = {
   /* ------------------------------ common ------------------------------ */
   "common.save": "Guardar",
+  "nav.mainAria": "Navegación principal",
+  "gold.loadingAria": "Cargando el precio del oro",
   "common.cancel": "Cancelar",
   "common.close": "Cerrar",
   "common.loading": "Cargando...",
@@ -24,8 +26,8 @@ export const es: Dict = {
   "nav.postAd": "Publicar un nuevo anuncio",
 
   /* ------------------------------- header ------------------------------ */
-  "header.searchPlaceholder": "Busca anuncios o ciudades - bicicletas, iPhones, Berlín...",
-  "header.searchPlaceholderMobile": "Busca anuncios o ciudades...",
+  "header.searchPlaceholder": "Ciudades, coches, portátiles, móviles ......",
+  "header.searchPlaceholderMobile": "Ciudades, coches, portátiles ...",
   "header.back": "Volver",
   "header.themeToggle": "Activar o desactivar el modo oscuro",
   "header.language": "Idioma",
@@ -33,12 +35,12 @@ export const es: Dict = {
 
   /* --------------------------- location picker -------------------------- */
   "location.aria": "Elegir ubicación",
-  "location.title": "Elige tu ubicación",
-  "location.worldwide": "Mundial",
+  "location.title": "Elige tu país o ciudad",
+  "location.worldwide": "Siria y Alemania",
   "location.allOfCountry": "Todo {country}",
-  "location.searchPlaceholder": "Busca un país o ciudad...",
+  "location.searchPlaceholder": "Busca una ciudad en Siria o Alemania...",
   "location.noResults": "Sin coincidencias",
-  "location.showingAll": "Todos los países - Oriente Medio primero",
+  "location.showingAll": "Todos los anuncios de Siria y Alemania",
   "region.middleEast": "Oriente Medio",
   "region.europe": "Europa",
   "region.americas": "América",
@@ -46,7 +48,7 @@ export const es: Dict = {
   "region.africa": "África",
 
   /* ------------------------------ currency ------------------------------ */
-  "currency.label": "Moneda de visualización",
+  "currency.label": "Moneda",
   "currency.aria": "Elegir moneda",
 
   /* ---------------------------- profile menu ---------------------------- */
@@ -73,6 +75,8 @@ export const es: Dict = {
   "gold.karat24": "24 Quilates",
   "gold.footerNote": "1 gramo · variación en 24 h",
   "gold.refreshAria": "Actualizar el precio del oro",
+  "gold.pill": "Oro",
+  "gold.pillAria": "Precio del oro 1 gramo: 21 quilates {k21}, 24 quilates {k24}. Abrir detalles",
 
   /* ---------------------------- syp dropdown ---------------------------- */
   "syp.title": "Dólar ⇄ Libra (SYP)",
@@ -80,12 +84,16 @@ export const es: Dict = {
   "syp.stale": "Tipo de cambio de referencia aproximado (fuente en directo sin conexión)",
   "syp.unavailable": "Tipo no disponible",
   "syp.refreshAria": "Actualizar el tipo dólar-libra",
+  "syp.loadingAria": "Cargando tipo dólar libra",
+  "syp.pillAria": "Dólar a libra siria: 1 dólar = {rate} libras. Abrir detalles",
+  "syp.oneDollar": "1 $",
+  "syp.lira": "SYP",
 
   /* -------------------------------- home -------------------------------- */
-  "home.heroTitle": "Grandes hallazgos, en todo el mundo",
+  "home.heroTitle": "Grandes hallazgos por toda Siria y Alemania",
   "home.browsingNear": "Explorando cerca de {place}",
   "home.browsingIn": "Explorando en {place}",
-  "home.browsingWorldwide": "Explorando en todo el mundo - elige un país o ciudad para ver anuncios locales",
+  "home.browsingWorldwide": "Estás explorando Siria y Alemania - elige un país o una ciudad para anuncios locales",
   "home.topPicks": "Selecciones destacadas",
   "home.freshAds": "Anuncios recientes cerca de ti",
   "home.adsCount": "{count} anuncios",
@@ -96,6 +104,7 @@ export const es: Dict = {
   /* ---------------------------- listing card ---------------------------- */
   "card.topAd": "Anuncio destacado",
   "card.sold": "Vendido",
+  "card.available": "Disponible",
   "card.free": "Gratis",
   "card.swap": "Intercambio",
   "card.addFavorite": "Añadir a favoritos",
@@ -104,6 +113,9 @@ export const es: Dict = {
   /* ----------------------------- search view ---------------------------- */
   "search.filters": "Filtros",
   "search.category": "Categoría",
+  "tree.expand": "Expandir categoría",
+  "tree.collapse": "Contraer categoría",
+  "tree.hint": "Haz clic en una categoría para desplegar sus subcategorías: un segundo clic la selecciona. El árbol permanece abierto.",
   "search.allCategories": "Todas las categorías",
   "search.condition": "Estado",
   "search.priceRange": "Rango de precio",
@@ -114,10 +126,9 @@ export const es: Dict = {
   "search.searching": "Buscando...",
   "search.results": "{count} resultados",
   "search.inCity": "en {place}",
-  "search.worldwideSuffix": "en todo el mundo",
+  "search.worldwideSuffix": "en Siria y Alemania",
   "search.noResults": "Ningún anuncio coincide con tu búsqueda",
-  "search.noResultsHint":
-    "Prueba con otra palabra clave, amplía el rango de precio o cambia la ubicación a Mundial.",
+  "search.noResultsHint": "Prueba con otra palabra clave, amplía el rango de precio o cambia la ubicación a Siria y Alemania.",
   "search.resetFilters": "Restablecer filtros",
   "search.sort.newest": "Más recientes primero",
   "search.sort.priceAsc": "Precio: de menor a mayor",
@@ -132,7 +143,7 @@ export const es: Dict = {
   "auth.loginTitle": "Bienvenido de nuevo",
   "auth.loginSubtitle": "Inicia sesión en Sellbye para gestionar tus anuncios y chats.",
   "auth.registerTitle": "Crea tu cuenta",
-  "auth.registerSubtitle": "Únete a Sellbye - compra y vende en todo el mundo.",
+  "auth.registerSubtitle": "Únete a Sellbye - compra y vende en Siria y Alemania.",
   "auth.email": "Correo electrónico",
   "auth.password": "Contraseña",
   "auth.name": "Nombre",
@@ -187,9 +198,16 @@ export const es: Dict = {
   "footer.why3": "Sugerencias de precios con IA y respuestas instantáneas de los vendedores",
   "footer.why4": "Favoritos sincronizados en tiempo real",
   "footer.copyright": "© {year} Sellbye - una app de marketplace de demostración.",
+  "footer.marketSyriaGermany": "Mercado para Siria y Alemania",
+  "footer.badgeSafe": "Puntos de encuentro seguros",
+  "footer.currencyLabel": "Monedas",
+  "footer.bottomNote": "Sellbye – compra, vende, chatea. En Siria y Alemania.",
+  "footer.cta": "Publicar anuncio",
 
   /* ----------------------------- categories ------------------------------ */
   "category.electronics": "Electrónica",
+  "category.refrigerators": "Frigoríficos y congeladores",
+  "category.washing-machines": "Lavadoras y secadoras",
   "category.computers": "Informática",
   "category.vehicles": "Vehículos",
   "category.bicycles": "Bicicletas",
@@ -201,6 +219,15 @@ export const es: Dict = {
   "category.sports": "Deporte y Ocio",
   "category.pets": "Mascotas",
   "category.free": "Gratis y Trueque",
+  "category.diy-tools": "Bricolaje y Herramientas",
+  "category.kitchen-dining": "Cocina y Comedor",
+  "category.animals": "Animales",
+  "category.phones-tablets": "Teléfonos y Tabletas",
+  "category.agriculture": "Agricultura",
+  "category.food": "Alimentación",
+  "category.services": "Servicios",
+  "category.property": "Inmobiliaria",
+  "category.lessons": "Clases",
 
   /* ----------------------------- price types ------------------------------ */
   "pricetype.fixed": "Precio fijo",
@@ -229,6 +256,8 @@ export const es: Dict = {
   "detail.posted": "Publicado",
   "detail.adId": "ID del anuncio",
   "detail.photoAria": "Foto {n}",
+  "detail.openPhoto": "Abrir foto",
+  "detail.photoViewer": "Visor de fotos",
   "detail.fixedPrice": "Precio fijo",
   "detail.negotiableHint": "Precio negociable - haz una oferta por el chat",
   "detail.givenFree": "Se regala",
@@ -256,7 +285,7 @@ export const es: Dict = {
 
   /* ------------------------------ post ad view ---------------------------- */
   "postad.title": "Publica tu anuncio",
-  "postad.subtitle": "Llega a compradores en más de {cities} ciudades de todo el mundo. Lleva menos de un minuto.",
+  "postad.subtitle": "Llega a compradores en {cities} ciudades de Siria y Alemania. Lleva menos de un minuto.",
   "postad.photos": "Fotos",
   "postad.photosHint": "Hasta {max} fotos. Las buenas fotos se venden más rápido.",
   "postad.addPhoto": "Añadir foto",
@@ -278,6 +307,7 @@ export const es: Dict = {
   "postad.shipping": "Envío o entrega posible (no solo recogida en persona)",
   "postad.city": "Ciudad",
   "postad.cityPlaceholder": "p. ej. Berlín",
+  "postad.chooseCountryFirst": "Elige primero un país",
   "postad.country": "País",
   "postad.chooseCountry": "Elige un país",
   "postad.cancel": "Cancelar",
@@ -294,6 +324,10 @@ export const es: Dict = {
   "postad.toast.priceInvalid": "Indica un precio válido.",
   "postad.toast.live": "¡Tu anuncio está publicado!",
   "postad.toast.publishError": "No se pudo publicar el anuncio.",
+  "postad.editTitle": "Editar anuncio",
+  "postad.editSubtitle": "Cambia el título, el precio, las fotos o la categoría: el anuncio sigue publicado.",
+  "postad.saveChanges": "Guardar cambios",
+  "postad.toast.updated": "¡Cambios guardados!",
 
   /* ------------------------------ my ads view ----------------------------- */
   "myads.title": "Mis anuncios",
@@ -305,6 +339,8 @@ export const es: Dict = {
   "myads.active": "Activo",
   "myads.activate": "Reactivar",
   "myads.deleteAria": "Eliminar anuncio",
+  "myads.edit": "Editar",
+  "myads.editAria": "Editar anuncio",
   "myads.deleteTitle": "¿Eliminar este anuncio?",
   "myads.deleteDesc": "“{title}” se eliminará del marketplace. Esta acción no se puede deshacer.",
   "myads.keep": "Conservar anuncio",

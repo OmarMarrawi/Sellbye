@@ -6,6 +6,8 @@ import type { Dict } from "./en";
 export const de: Dict = {
   /* ------------------------------ common ------------------------------ */
   "common.save": "Speichern",
+  "nav.mainAria": "Hauptnavigation",
+  "gold.loadingAria": "Goldpreis wird geladen",
   "common.cancel": "Abbrechen",
   "common.close": "Schließen",
   "common.loading": "Wird geladen...",
@@ -24,8 +26,8 @@ export const de: Dict = {
   "nav.postAd": "Neue Anzeige aufgeben",
 
   /* ------------------------------- header ------------------------------ */
-  "header.searchPlaceholder": "Anzeigen oder Städte suchen – Fahrräder, iPhones, Berlin...",
-  "header.searchPlaceholderMobile": "Anzeigen oder Städte suchen...",
+  "header.searchPlaceholder": "Städte, Autos, Laptops, Smartphones ......",
+  "header.searchPlaceholderMobile": "Städte, Autos, Laptops ...",
   "header.back": "Zurück",
   "header.themeToggle": "Dunkelmodus umschalten",
   "header.language": "Sprache",
@@ -33,12 +35,12 @@ export const de: Dict = {
 
   /* --------------------------- location picker -------------------------- */
   "location.aria": "Standort wählen",
-  "location.title": "Wähle deinen Standort",
-  "location.worldwide": "Weltweit",
+  "location.title": "Wähle dein Land oder deine Stadt",
+  "location.worldwide": "Syrien & Deutschland",
   "location.allOfCountry": "Ganz {country}",
-  "location.searchPlaceholder": "Land oder Stadt suchen...",
+  "location.searchPlaceholder": "Stadt in Syrien oder Deutschland suchen...",
   "location.noResults": "Keine Treffer",
-  "location.showingAll": "Alle Länder – Naher Osten zuerst",
+  "location.showingAll": "Alle Anzeigen aus Syrien & Deutschland",
   "region.middleEast": "Naher Osten",
   "region.europe": "Europa",
   "region.americas": "Amerika",
@@ -46,7 +48,7 @@ export const de: Dict = {
   "region.africa": "Afrika",
 
   /* ------------------------------ currency ------------------------------ */
-  "currency.label": "Anzeigewährung",
+  "currency.label": "Währung",
   "currency.aria": "Währung wählen",
 
   /* ---------------------------- profile menu ---------------------------- */
@@ -73,6 +75,8 @@ export const de: Dict = {
   "gold.karat24": "24 Karat",
   "gold.footerNote": "1 Gramm · Änderung in 24 Std.",
   "gold.refreshAria": "Goldpreis aktualisieren",
+  "gold.pill": "Gold",
+  "gold.pillAria": "Goldpreis 1 Gramm: 21 Karat {k21}, 24 Karat {k24}. Details öffnen",
 
   /* ---------------------------- syp dropdown ---------------------------- */
   "syp.title": "Dollar ⇄ Lira (SYP)",
@@ -80,12 +84,16 @@ export const de: Dict = {
   "syp.stale": "Ungefähre Referenzrate (Live-Quelle offline)",
   "syp.unavailable": "Kurs nicht verfügbar",
   "syp.refreshAria": "Dollar-Lira-Kurs aktualisieren",
+  "syp.loadingAria": "Dollar-Lira-Kurs wird geladen",
+  "syp.pillAria": "Dollar zu syrischer Lira: 1 Dollar = {rate} Lira. Details öffnen",
+  "syp.oneDollar": "$1",
+  "syp.lira": "SYP",
 
   /* -------------------------------- home -------------------------------- */
-  "home.heroTitle": "Tolle Funde auf der ganzen Welt",
+  "home.heroTitle": "Große Funde, überall in Syrien und Deutschland",
   "home.browsingNear": "Du stöberst in der Nähe von {place}",
   "home.browsingIn": "Du stöberst in {place}",
-  "home.browsingWorldwide": "Du stöberst weltweit – wähle ein Land oder eine Stadt für lokale Anzeigen",
+  "home.browsingWorldwide": "Du stöberst in Syrien und Deutschland - wähle ein Land oder eine Stadt für lokale Anzeigen",
   "home.topPicks": "Top-Auswahl",
   "home.freshAds": "Frische Anzeigen in deiner Nähe",
   "home.adsCount": "{count} Anzeigen",
@@ -96,6 +104,7 @@ export const de: Dict = {
   /* ---------------------------- listing card ---------------------------- */
   "card.topAd": "Top-Anzeige",
   "card.sold": "Verkauft",
+  "card.available": "Verfügbar",
   "card.free": "Gratis",
   "card.swap": "Tausch",
   "card.addFavorite": "Zu Favoriten hinzufügen",
@@ -104,6 +113,9 @@ export const de: Dict = {
   /* ----------------------------- search view ---------------------------- */
   "search.filters": "Filter",
   "search.category": "Kategorie",
+  "tree.expand": "Kategorie aufklappen",
+  "tree.collapse": "Kategorie einklappen",
+  "tree.hint": "Klicke eine Kategorie, um ihre Unterkategorien aufzuklappen – ein zweiter Klick wählt sie aus. Der Baum bleibt dabei offen.",
   "search.allCategories": "Alle Kategorien",
   "search.condition": "Zustand",
   "search.priceRange": "Preisspanne",
@@ -114,10 +126,9 @@ export const de: Dict = {
   "search.searching": "Suche läuft...",
   "search.results": "{count} Ergebnisse",
   "search.inCity": "in {place}",
-  "search.worldwideSuffix": "weltweit",
+  "search.worldwideSuffix": "in Syrien & Deutschland",
   "search.noResults": "Keine Anzeigen entsprechen deiner Suche",
-  "search.noResultsHint":
-    "Versuche ein anderes Stichwort, erweitere die Preisspanne oder stelle den Standort auf Weltweit.",
+  "search.noResultsHint": "Versuche ein anderes Stichwort, erweitere die Preisspanne oder stelle den Standort auf Syrien & Deutschland.",
   "search.resetFilters": "Filter zurücksetzen",
   "search.sort.newest": "Neueste zuerst",
   "search.sort.priceAsc": "Preis: niedrig nach hoch",
@@ -132,7 +143,7 @@ export const de: Dict = {
   "auth.loginTitle": "Willkommen zurück",
   "auth.loginSubtitle": "Melde dich bei Sellbye an, um deine Anzeigen und Chats zu verwalten.",
   "auth.registerTitle": "Konto erstellen",
-  "auth.registerSubtitle": "Werde Teil von Sellbye – kaufe und verkaufe auf der ganzen Welt.",
+  "auth.registerSubtitle": "Werde Teil von Sellbye - kaufe und verkaufe in Syrien und Deutschland.",
   "auth.email": "E-Mail",
   "auth.password": "Passwort",
   "auth.name": "Name",
@@ -179,17 +190,24 @@ export const de: Dict = {
 
   /* ------------------------------- footer -------------------------------- */
   "footer.tagline":
-    "Der Kleinanzeigen-Marktplatz für die ganze Welt. Gib in Sekunden eine Anzeige auf, entdecke versteckte Schätze auf allen Kontinenten und chatte in Echtzeit mit Verkäufern.",
-  "footer.categories": "Beliebte Kategorien",
+    "Kleinanzeigen, wie sie sein sollen: Anzeige in unter einer Minute, Preisvorschlag per KI, direkter Chat mit dem Verkäufer – in Syrien und Deutschland.",
+  "footer.categories": "Kategorien",
   "footer.why": "Warum Sellbye",
-  "footer.why1": "Globale Reichweite – von Berlin bis Damaskus",
+  "footer.why1": "Lokale Anzeigen aus Syrien und Deutschland",
   "footer.why2": "Sichere Treffpunkt-Tipps auf jeder Anzeige",
-  "footer.why3": "KI-Preisvorschläge und sofortige Antworten von Verkäufern",
+  "footer.why3": "KI-Preisvorschlag und schnelle Antworten",
   "footer.why4": "Favoriten in Echtzeit synchronisiert",
-  "footer.copyright": "© {year} Sellbye – eine Demo-Marketplace-App.",
+  "footer.copyright": "© {year} Sellbye. Alle Rechte vorbehalten.",
+  "footer.marketSyriaGermany": "Marktplatz für Syrien & Deutschland",
+  "footer.badgeSafe": "Sichere Treffpunkte",
+  "footer.currencyLabel": "Währungen",
+  "footer.bottomNote": "Sellbye – kaufen, verkaufen, anfragen. In Syrien und Deutschland zu Hause.",
+  "footer.cta": "Anzeige aufgeben",
 
   /* ----------------------------- categories ------------------------------ */
   "category.electronics": "Elektronik",
+  "category.refrigerators": "Kühlschränke & Gefriergeräte",
+  "category.washing-machines": "Waschmaschinen & Trockner",
   "category.computers": "Computer",
   "category.vehicles": "Fahrzeuge",
   "category.bicycles": "Fahrräder",
@@ -201,6 +219,15 @@ export const de: Dict = {
   "category.sports": "Sport & Freizeit",
   "category.pets": "Haustiere",
   "category.free": "Gratis & Tausch",
+  "category.diy-tools": "Heimwerken & Werkzeug",
+  "category.kitchen-dining": "Küche & Esszimmer",
+  "category.animals": "Tiere",
+  "category.phones-tablets": "Handys & Tablets",
+  "category.agriculture": "Landwirtschaft",
+  "category.food": "Lebensmittel",
+  "category.services": "Dienstleistungen",
+  "category.property": "Immobilien",
+  "category.lessons": "Unterricht",
 
   /* ----------------------------- price types ------------------------------ */
   "pricetype.fixed": "Festpreis",
@@ -209,7 +236,7 @@ export const de: Dict = {
   "pricetype.swap": "Tausch / Handel",
 
   /* ------------------------------- app shell ------------------------------ */
-  "app.loading": "Marketplace wird geladen...",
+  "app.loading": "Sellbye wird geladen...",
   "app.errorTitle": "Der Marketplace ist nicht erreichbar.",
   "app.errorHint": "Prüfe deine Verbindung und lade die Seite neu.",
   "app.reload": "Neu laden",
@@ -229,6 +256,8 @@ export const de: Dict = {
   "detail.posted": "Veröffentlicht",
   "detail.adId": "Anzeigen-ID",
   "detail.photoAria": "Foto {n}",
+  "detail.openPhoto": "Foto öffnen",
+  "detail.photoViewer": "Fotoansicht",
   "detail.fixedPrice": "Festpreis",
   "detail.negotiableHint": "Preis verhandelbar – mach im Chat ein Angebot",
   "detail.givenFree": "Wird verschenkt",
@@ -256,7 +285,7 @@ export const de: Dict = {
 
   /* ------------------------------ post ad view ---------------------------- */
   "postad.title": "Anzeige aufgeben",
-  "postad.subtitle": "Erreiche Käufer in über {cities} Städten weltweit. Dauert weniger als eine Minute.",
+  "postad.subtitle": "Erreiche Käufer in {cities} Städten in Syrien und Deutschland. Dauert weniger als eine Minute.",
   "postad.photos": "Fotos",
   "postad.photosHint": "Bis zu {max} Fotos. Gute Fotos verkaufen schneller.",
   "postad.addPhoto": "Foto hinzufügen",
@@ -278,6 +307,7 @@ export const de: Dict = {
   "postad.shipping": "Versand / Lieferung möglich (nicht nur Abholung)",
   "postad.city": "Stadt",
   "postad.cityPlaceholder": "z. B. Berlin",
+  "postad.chooseCountryFirst": "Zuerst ein Land wählen",
   "postad.country": "Land",
   "postad.chooseCountry": "Land wählen",
   "postad.cancel": "Abbrechen",
@@ -294,6 +324,10 @@ export const de: Dict = {
   "postad.toast.priceInvalid": "Bitte setze einen gültigen Preis.",
   "postad.toast.live": "Deine Anzeige ist online!",
   "postad.toast.publishError": "Anzeige konnte nicht veröffentlicht werden.",
+  "postad.editTitle": "Anzeige bearbeiten",
+  "postad.editSubtitle": "Ändere Titel, Preis, Fotos oder Kategorie – die Anzeige bleibt online.",
+  "postad.saveChanges": "Änderungen speichern",
+  "postad.toast.updated": "Änderungen gespeichert!",
 
   /* ------------------------------ my ads view ----------------------------- */
   "myads.title": "Meine Anzeigen",
@@ -305,6 +339,8 @@ export const de: Dict = {
   "myads.active": "Aktiv",
   "myads.activate": "Aktivieren",
   "myads.deleteAria": "Anzeige löschen",
+  "myads.edit": "Bearbeiten",
+  "myads.editAria": "Anzeige bearbeiten",
   "myads.deleteTitle": "Diese Anzeige löschen?",
   "myads.deleteDesc": "„{title}“ wird aus dem Marketplace entfernt. Das kann nicht rückgängig gemacht werden.",
   "myads.keep": "Anzeige behalten",

@@ -17,7 +17,15 @@ type PrismaListing = {
   featured: boolean;
   delivery: boolean;
   createdAt: Date;
-  category: { id: string; slug: string; name: string; icon: string };
+  category: {
+    id: string;
+    slug: string;
+    name: string;
+    icon: string;
+    path?: string;
+    depth?: number;
+    names?: string;
+  };
   seller: {
     id: string;
     name: string;
@@ -38,6 +46,17 @@ export function parseImages(images: string): string[] {
   }
 }
 
+/** English name from the localized names JSON, falling back to `name`. */
+function localizedName(category: { name: string; names?: string }): string {
+  if (!category.names) return category.name;
+  try {
+    const parsed = JSON.parse(category.names);
+    return typeof parsed?.en === "string" ? parsed.en : category.name;
+  } catch {
+    return category.name;
+  }
+}
+
 export function mapListing(
   listing: PrismaListing,
   viewerId?: string | null,
@@ -51,7 +70,14 @@ export function mapListing(
     currency: listing.currency as Currency,
     priceType: listing.priceType as PriceType,
     condition: listing.condition as Condition,
-    category: listing.category,
+    category: {
+      id: listing.category.id,
+      slug: listing.category.slug,
+      name: localizedName(listing.category),
+      icon: listing.category.icon,
+      path: listing.category.path ?? listing.category.slug,
+      depth: listing.category.depth ?? 1,
+    },
     seller: {
       id: listing.seller.id,
       name: listing.seller.name,

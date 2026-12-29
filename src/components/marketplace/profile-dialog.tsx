@@ -7,7 +7,8 @@ import { KeyRound, Loader2, Save, UserRound } from "lucide-react";
 import { api } from "@/lib/api-client";
 import { useT } from "@/hooks/use-i18n";
 import { loadPrefs, useAppStore } from "@/store/app-store";
-import { COUNTRIES_DATA, citiesOf } from "@/lib/cities";
+import { ACTIVE_COUNTRIES, citiesOf } from "@/lib/cities";
+import { cityName, countryName } from "@/lib/place-names";
 import {
   DICTIONARIES,
   LANGUAGES,
@@ -71,7 +72,7 @@ export function ProfileDialog({
   const [name, setName] = useState("");
   const [country, setCountry] = useState("");
   const [city, setCity] = useState("");
-  const [language, setLanguage] = useState<Lang>("en");
+  const [language, setLanguage] = useState<Lang>("de");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [pending, setPending] = useState(false);
@@ -82,7 +83,7 @@ export function ProfileDialog({
       setName(user.name);
       setCountry(user.country);
       setCity(user.city);
-      setLanguage((DICTIONARIES[user.language as Lang] ? user.language : "en") as Lang);
+      setLanguage((DICTIONARIES[user.language as Lang] ? user.language : "de") as Lang);
       setCurrentPassword("");
       setNewPassword("");
       setError(null);
@@ -203,9 +204,9 @@ export function ProfileDialog({
                     <SelectValue placeholder={t("profile.country")} />
                   </SelectTrigger>
                   <SelectContent className="max-h-72">
-                    {COUNTRIES_DATA.map((c) => (
+                    {ACTIVE_COUNTRIES.map((c) => (
                       <SelectItem key={c.code} value={c.name}>
-                        {c.name}
+                        {countryName(c.name, language)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -222,7 +223,7 @@ export function ProfileDialog({
                     <SelectContent className="max-h-72">
                       {cityOptions.map((c) => (
                         <SelectItem key={c} value={c}>
-                          {c}
+                          {cityName(c, language)}
                         </SelectItem>
                       ))}
                     </SelectContent>

@@ -22,10 +22,17 @@ import {
 } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Checkbox } from "@/components/ui/checkbox";
+import { CategoryTreePicker } from "../category-tree-picker";
 import type { SortOption } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { SearchX } from "lucide-react";
-import { useT, useCategoryName, useConditionLabel, type TKey } from "@/hooks/use-i18n";
+import {
+  useT,
+  useCategoryName,
+  useCategoryOptions,
+  useConditionLabel,
+  type TKey,
+} from "@/hooks/use-i18n";
 
 const CONDITIONS = ["new", "like_new", "good", "used"] as const;
 const SORT_KEYS: { value: SortOption; key: TKey }[] = [
@@ -40,8 +47,11 @@ export function SearchView() {
   const { data: categories } = useCategories();
   const t = useT();
   const categoryName = useCategoryName();
+  const treeOptions = useCategoryOptions(categories);
   const conditionLabel = useConditionLabel();
-  const searchQuery = useDebouncedValue(rawQuery, 350);
+  // Live search: 120 ms is short enough to feel instant while still
+  // batching keystrokes into one request.
+  const searchQuery = useDebouncedValue(rawQuery, 120);
 
   const [categorySlug, setCategorySlug] = useState(route.categorySlug ?? "");
   const [conditions, setConditions] = useState<string[]>([]);
@@ -84,8 +94,13 @@ export function SearchView() {
   };
 
   const categoryOptions = [
-    { slug: "all", name: t("search.allCategories"), count: 0 },
-    ...(categories ?? []).map((c) => ({ slug: c.slug, name: categoryName(c.slug, c.name), count: c.count })),
+    { value: "all", name: t("search.allCategories"), count: 0, depth: 1 },
+    ...treeOptions.map((o) => ({
+      value: o.value,
+      name: categoryName(o.node.slug, o.node.name, o.node.names),
+      count: o.node.count,
+      depth: o.depth,
+    })),
   ];
 
   const filterPanel = (
@@ -94,21 +109,18 @@ export function SearchView() {
         <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
           {t("search.category")}
         </Label>
-        <Select value={categorySlug || "all"} onValueChange={(v) => setCategorySlug(v === "all" ? "" : v)}>
-          <SelectTrigger className="w-full rounded-lg">
-            <SelectValue placeholder={t("search.allCategories")} />
-          </SelectTrigger>
-          <SelectContent>
-            {categoryOptions.map((c) => (
-              <SelectItem key={c.slug} value={c.slug}>
-                {c.name}
-                {c.count > 0 && (
-                  <span className="ms-1 text-xs text-muted-foreground">({c.count})</span>
-                )}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <CategoryTreePicker
+          categories={categories}
+          value={categorySlug}
+          onSelect={setCategorySlug}
+          placeholder={t("search.allCategories")}
+          allowAll
+          allLabel={t("search.allCategories")}
+          showCounts
+          expandLabel={t("tree.expand")}
+          collapseLabel={t("tree.collapse")}
+          hint={t("tree.hint")}
+        />
       </div>
 
       <div className="space-y-2">
@@ -243,7 +255,7 @@ export function SearchView() {
             )}
             {categorySlug && (
               <Chip
-                label={categoryOptions.find((c) => c.slug === categorySlug)?.name ?? categorySlug}
+                label={categoryOptions.find((c) => c.value === categorySlug)?.name ?? categorySlug}
                 onClear={() => setCategorySlug("")}
               />
             )}

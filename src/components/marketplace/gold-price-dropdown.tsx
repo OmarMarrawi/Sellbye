@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useGoldPrice } from "@/hooks/use-marketplace";
+import { CURRENCY_SYMBOLS } from "@/lib/currency";
 import { useT } from "@/hooks/use-i18n";
 import { timeAgo } from "@/lib/format";
 import type { Currency, MetalQuoteDTO } from "@/lib/types";
@@ -33,6 +34,12 @@ function perGram(
   digits = 2,
 ): string {
   const value = quote.usdPerGram * factor * rate;
+  // The Syrian pound has no cents and a huge range: whole numbers only.
+  if (currency === "SYP") {
+    return `${CURRENCY_SYMBOLS.SYP} ${new Intl.NumberFormat("en-US", {
+      maximumFractionDigits: 0,
+    }).format(Math.round(value))}`;
+  }
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,
@@ -74,11 +81,13 @@ function ChangeBadge({
       : null;
   const signedAbs =
     abs !== null
-      ? new Intl.NumberFormat("en-US", {
-          style: "currency",
-          currency,
-          maximumFractionDigits: 2,
-        }).format(abs)
+      ? currency === "SYP"
+        ? `${CURRENCY_SYMBOLS.SYP} ${new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(Math.round(abs))}`
+        : new Intl.NumberFormat("en-US", {
+            style: "currency",
+            currency,
+            maximumFractionDigits: 2,
+          }).format(abs)
       : null;
 
   return (
@@ -104,12 +113,13 @@ function ChangeBadge({
 /* -------------------------------- skeleton -------------------------------- */
 
 function GoldPillSkeleton() {
+  const t = useT();
   return (
     <Button
       variant="outline"
       disabled
       className="h-9 gap-1.5 rounded-full border-transparent bg-muted/60 px-2 text-xs font-semibold sm:px-3 sm:text-sm"
-      aria-label="Loading gold price"
+      aria-label={t("gold.loadingAria")}
     >
       <Coins className="size-4 text-amber-500/60" aria-hidden="true" />
       <span className="h-3 w-16 animate-pulse rounded-full bg-amber-500/20 motion-reduce:animate-none" />
@@ -178,10 +188,10 @@ export function GoldPriceDropdown() {
           <Button
             variant="outline"
             className="h-9 gap-1.5 rounded-full border-transparent bg-muted/60 px-2 text-xs font-semibold sm:px-3 sm:text-sm"
-            aria-label="Gold price unavailable"
+            aria-label={t("gold.unavailable")}
           >
             <TriangleAlert className="size-4 text-amber-600" aria-hidden="true" />
-            <span className="hidden sm:inline">Gold</span>
+            <span className="hidden sm:inline">{t("gold.pill")}</span>
             <span className="tabular-nums">—</span>
           </Button>
         </PopoverTrigger>
@@ -211,10 +221,10 @@ export function GoldPriceDropdown() {
         <Button
           variant="outline"
           className="h-9 gap-1.5 rounded-full border-transparent bg-muted/60 px-2 text-xs font-semibold sm:px-3 sm:text-sm"
-          aria-label={`Gold price 1 gram: 21 karat ${pill21}, 24 karat ${pill24}. Open details`}
+          aria-label={t("gold.pillAria", { k21: pill21, k24: pill24 })}
         >
           <Coins className="size-4 shrink-0 text-amber-500 dark:text-amber-400" aria-hidden="true" />
-          <span className="hidden min-[420px]:inline">Gold</span>
+          <span className="hidden min-[420px]:inline">{t("gold.pill")}</span>
           <span className="tabular-nums tracking-tight">
             {/* shortened (no decimals, no unit below 420px) so the header row never overflows */}
             <span className="sm:hidden">
@@ -247,13 +257,13 @@ export function GoldPriceDropdown() {
           </p>
           {data.stale ? (
             <span
-              title="Delayed data"
+              title={t("gold.delayed")}
               className="inline-flex items-center gap-1 text-[10px] font-medium text-amber-600 dark:text-amber-400"
             >
               <RadioTower className="size-3" aria-hidden="true" /> {t("gold.delayed")}
             </span>
           ) : (
-            <span className="flex items-center gap-1.5" title="Live spot price">
+            <span className="flex items-center gap-1.5" title={t("gold.live")}>
               <span className="relative flex size-2" aria-hidden="true">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
                 <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />

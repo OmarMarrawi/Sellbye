@@ -24,7 +24,7 @@ export interface CountryEntry {
   name: string;
   code: string;
   /** Display currency for prices created in this country. */
-  currency: "EUR" | "USD" | "GBP";
+  currency: "EUR" | "USD" | "GBP" | "SYP";
   region: RegionId;
   cities: string[];
 }
@@ -33,7 +33,7 @@ export interface CityEntry {
   city: string;
   country: string;
   code: string;
-  currency: "EUR" | "USD" | "GBP";
+  currency: "EUR" | "USD" | "GBP" | "SYP";
 }
 
 export const REGIONS: RegionInfo[] = [
@@ -47,8 +47,22 @@ export const REGIONS: RegionInfo[] = [
 export const COUNTRIES_DATA: CountryEntry[] = [
   /* ----------------------------- Middle East ----------------------------- */
   {
-    name: "Syria", code: "SY", currency: "USD", region: "middle_east",
-    cities: ["Damascus", "Aleppo", "Homs", "Latakia", "Hama", "Tartus", "Deir ez-Zor", "Daraa"],
+    name: "Syria", code: "SY", currency: "SYP", region: "middle_east",
+    cities: [
+      "Damascus", "Aleppo", "Homs", "Latakia", "Hama", "Tartus",
+      "Deir ez-Zor", "Daraa", "Idlib", "As-Suwayda", "Al-Hasakah",
+      "Ar-Raqqah", "Qamishli", "As-Safirah", "Manbij", "Jableh", "Baniyas",
+      "Damascus Countryside", "Tadmur", "Al-Bukamal", "Al-Mayadin",
+      "Azaz", "Afrin", "Al-Bab", "Tall Abyad", "Ras al-Ayn", "Nawa",
+      "Izra", "Al-Qusayr", "Al-Qardahah", "Masyaf", "Al-Salamiyah",
+      "Ariha", "Jisr al-Shughur", "Maarrat al-Nu'man", "Al-Tall",
+      "Douma", "Darayya", "Yabroud", "Al-Qutayfah", "Al-Nabk", "Zabadani",
+      "Al-Malikiyah", "Amuda", "Al-Qahtaniyah", "Ash-Shaddadah",
+      "Al-Hawl", "Kobani", "Tell Rifaat", "Al-Haffah",
+      "Safita", "Al-Shaykh Badr", "Duraykish", "Al-Qadmous", "Shahba",
+      "Al-Mazraa", "Bosra", "Al-Sanamayn", "Al-Muzayrib", "Tafas",
+      "Al-Salt", "Al-Hamidiyah",
+    ],
   },
   {
     name: "Lebanon", code: "LB", currency: "USD", region: "middle_east",
@@ -110,7 +124,35 @@ export const COUNTRIES_DATA: CountryEntry[] = [
   /* ------------------------------- Europe -------------------------------- */
   {
     name: "Germany", code: "DE", currency: "EUR", region: "europe",
-    cities: ["Berlin", "Munich", "Hamburg", "Cologne", "Frankfurt", "Stuttgart", "Düsseldorf", "Leipzig", "Dortmund", "Essen"],
+    cities: [
+      "Berlin", "Hamburg", "Munich", "Cologne",
+      "Frankfurt", "Stuttgart", "Düsseldorf", "Leipzig",
+      "Dortmund", "Essen", "Bremen", "Dresden",
+      "Hannover", "Nuremberg", "Duisburg", "Bochum",
+      "Wuppertal", "Bielefeld", "Bonn", "Münster",
+      "Karlsruhe", "Mannheim", "Augsburg", "Wiesbaden",
+      "Kiel", "Freiburg", "Rostock", "Mainz",
+      "Erfurt", "Saarbrücken", "Magdeburg", "Potsdam",
+      "Schwerin", "Oldenburg", "Osnabrück", "Leverkusen",
+      "Krefeld", "Oberhausen", "Hagen", "Hamm",
+      "Mülheim", "Gelsenkirchen", "Herne", "Lünen",
+      "Paderborn", "Gütersloh", "Recklinghausen", "Bottrop",
+      "Moers", "Ratingen", "Villingen-Schwenningen", "Ulm",
+      "Heilbronn", "Pforzheim", "Tübingen", "Reutlingen",
+      "Konstanz", "Friedrichshafen", "Aalen", "Göppingen",
+      "Ludwigsburg", "Esslingen", "Würzburg", "Regensburg",
+      "Ingolstadt", "Fürth", "Erlangen", "Bamberg",
+      "Bayreuth", "Landshut", "Passau", "Kempten",
+      "Rosenheim", "Göttingen", "Braunschweig", "Wolfsburg",
+      "Salzgitter", "Hildesheim", "Celle", "Lüneburg",
+      "Flensburg", "Neumünster", "Darmstadt", "Offenbach",
+      "Gießen", "Kassel", "Fulda", "Marburg",
+      "Trier", "Koblenz", "Ludwigshafen", "Kaiserslautern",
+      "Neustadt", "Speyer", "Worms", "Jena",
+      "Gera", "Suhl", "Weimar", "Cottbus",
+      "Frankfurt (Oder)", "Brandenburg", "Neubrandenburg", "Stralsund",
+      "Greifswald", "Wismar", "Dessau", "Halle (Saale)",
+    ],
   },
   {
     name: "Austria", code: "AT", currency: "EUR", region: "europe",
@@ -355,6 +397,26 @@ export const COUNTRIES_DATA: CountryEntry[] = [
 /* --------------------------- derived flat lists --------------------------- */
 
 /** Flat list of every city (keeps the legacy shape used across the app). */
+/**
+ * Aktive Märkte. Vorerst nur Syrien und Deutschland — weitere Länder kommen
+ * später dazu, indem man sie hier ergänzt. Alle Auswahlfelder (Ort, Anzeige
+ * aufgeben, Profil) filtern über ACTIVE_COUNTRIES, nicht über COUNTRIES_DATA.
+ */
+export const ACTIVE_COUNTRY_NAMES = ["Syria", "Germany"] as const;
+
+export const ACTIVE_COUNTRIES: CountryEntry[] = COUNTRIES_DATA.filter((c) =>
+  (ACTIVE_COUNTRY_NAMES as readonly string[]).includes(c.name),
+);
+
+export const ACTIVE_CITIES: CityEntry[] = ACTIVE_COUNTRIES.flatMap((c) =>
+  c.cities.map((city) => ({
+    city,
+    country: c.name,
+    code: c.code,
+    currency: c.currency,
+  })),
+);
+
 export const GLOBAL_CITIES: CityEntry[] = COUNTRIES_DATA.flatMap((c) =>
   c.cities.map((city) => ({
     city,

@@ -33,8 +33,15 @@ const FALLBACK_QUOTES: Record<MetalSymbol, number> = {
   XAG: 48.65,
 };
 
-const FALLBACK_RATES: Record<Currency, number> = { USD: 1, EUR: 0.905, GBP: 0.756 };
-const FALLBACK_SYP_PER_USD = 122;
+/** Syrian pound per USD (unofficial market rate, refreshed from the FX API). */
+const FALLBACK_SYP_PER_USD = 12_800;
+
+const FALLBACK_RATES: Record<Currency, number> = {
+  USD: 1,
+  EUR: 0.905,
+  GBP: 0.756,
+  SYP: FALLBACK_SYP_PER_USD,
+};
 
 /* ------------------------- in-process state ------------------------- */
 
@@ -244,14 +251,14 @@ async function fetchRates(): Promise<{
   const eur = fx?.rates?.EUR;
   const gbp = fx?.rates?.GBP;
   if (typeof eur === "number" && typeof gbp === "number" && eur > 0 && gbp > 0) {
-    return { rates: { USD: 1, EUR: eur, GBP: gbp }, fxSource: "frankfurter.dev" };
+    return { rates: { USD: 1, EUR: eur, GBP: gbp, SYP: FALLBACK_SYP_PER_USD }, fxSource: "frankfurter.dev" };
   }
 
   const er = await fetchJson<ErApiResponse>("https://open.er-api.com/v6/latest/USD");
   const eur2 = er?.rates?.EUR;
   const gbp2 = er?.rates?.GBP;
   if (typeof eur2 === "number" && typeof gbp2 === "number" && eur2 > 0 && gbp2 > 0) {
-    return { rates: { USD: 1, EUR: eur2, GBP: gbp2 }, fxSource: "open.er-api.com" };
+    return { rates: { USD: 1, EUR: eur2, GBP: gbp2, SYP: FALLBACK_SYP_PER_USD }, fxSource: "open.er-api.com" };
   }
   return null;
 }
@@ -420,6 +427,10 @@ export async function GET(_req: NextRequest) {
     }
     sypPerUsd = syp.sypPerUsd;
     sypStale = syp.sypStale;
+    // One source of truth for SYP: the live rate from open.er-api, else the
+    // built-in market fallback. Otherwise `rates.SYP` and `sypPerUsd` disagree
+    // and the UI shows two different lira prices.
+    rates = { ...rates, SYP: sypPerUsd };
   } catch (error) {
     console.error("gold-price: fx step failed", error);
   }

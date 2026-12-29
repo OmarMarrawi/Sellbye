@@ -1,35 +1,23 @@
 import { formatDistanceToNow } from "date-fns";
-import {
-  ar as arLocale,
-  de as deLocale,
-  enUS,
-  es as esLocale,
-  fr as frLocale,
-  tr as trLocale,
-  type Locale,
-} from "date-fns/locale";
+import { ar as arLocale, de as deLocale, type Locale } from "date-fns/locale";
 import type { Lang } from "./i18n";
 
-/** date-fns locales for the UI languages (English fallback). */
+/** date-fns locales for the two active UI languages (German fallback). */
 const DATE_LOCALES: Record<Lang, Locale> = {
-  en: enUS,
   de: deLocale,
   ar: arLocale,
-  tr: trLocale,
-  fr: frLocale,
-  es: esLocale,
 };
 
 /**
  * Human "time ago" string, localized for the active UI language.
  * Falls back to English formatting for unknown languages.
  */
-export function timeAgo(iso: string | Date, lang: Lang = "en"): string {
+export function timeAgo(iso: string | Date, lang: Lang = "de"): string {
   try {
     const date = typeof iso === "string" ? new Date(iso) : iso;
     return formatDistanceToNow(date, {
       addSuffix: true,
-      locale: DATE_LOCALES[lang] ?? enUS,
+      locale: DATE_LOCALES[lang] ?? deLocale,
     });
   } catch {
     return "";

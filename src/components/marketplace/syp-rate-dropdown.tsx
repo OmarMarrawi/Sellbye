@@ -30,12 +30,13 @@ function usdFormatter(maxDigits: number): Intl.NumberFormat {
 /* -------------------------------- skeleton -------------------------------- */
 
 function SypPillSkeleton() {
+  const t = useT();
   return (
     <Button
       variant="outline"
       disabled
       className="h-9 gap-1.5 rounded-full border-transparent bg-muted/60 px-2 text-xs font-semibold sm:px-3 sm:text-sm"
-      aria-label="Loading dollar lira rate"
+      aria-label={t("syp.loadingAria")}
     >
       <ArrowLeftRight className="size-3.5 text-primary/60" aria-hidden="true" />
       <span className="h-3 w-12 animate-pulse rounded-full bg-primary/15 motion-reduce:animate-none" />
@@ -65,7 +66,7 @@ export function SypRateDropdown() {
           <Button
             variant="outline"
             className="h-9 gap-1.5 rounded-full border-transparent bg-muted/60 px-2 text-xs font-semibold sm:px-3 sm:text-sm"
-            aria-label="Dollar lira rate unavailable"
+            aria-label={t("syp.unavailable")}
           >
             <TriangleAlert className="size-4 text-amber-600" aria-hidden="true" />
             <span className="tabular-nums">—</span>
@@ -97,13 +98,13 @@ export function SypRateDropdown() {
         <Button
           variant="outline"
           className="h-9 gap-1.5 rounded-full border-transparent bg-muted/60 px-2 text-xs font-semibold sm:px-3 sm:text-sm"
-          aria-label={`Dollar to Syrian lira: 1 dollar = ${rate} lira. Open details`}
+          aria-label={t("syp.pillAria", { rate })}
         >
           <ArrowLeftRight
             className="size-3.5 shrink-0 text-primary"
             aria-hidden="true"
           />
-          <span className="hidden min-[420px]:inline">USD ⇄ SYP</span>
+          <span className="hidden min-[420px]:inline">$ ⇄ ل.س</span>
           <span
             className={cn(
               "tabular-nums tracking-tight transition-opacity duration-300",
@@ -143,8 +144,10 @@ export function SypRateDropdown() {
           )}
         >
           <p className="text-lg font-bold tabular-nums tracking-tight">
-            $1 <span className="text-muted-foreground">=</span> {rate}{" "}
-            <span className="text-xs font-semibold text-muted-foreground">SYP</span>
+            {t("syp.oneDollar")} <span className="text-muted-foreground">=</span> {rate}{" "}
+            <span className="text-xs font-semibold text-muted-foreground">
+              {t("syp.lira")}
+            </span>
           </p>
           <p className="mt-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">
             {t("syp.subtitle")}
@@ -154,7 +157,7 @@ export function SypRateDropdown() {
         {/* inverse rates */}
         <div className="mt-2 space-y-0.5 text-xs">
           <div className="flex items-center justify-between rounded-md px-2 py-1 text-muted-foreground">
-            <span>1 SYP</span>
+            <span>1 {t("syp.lira")}</span>
             <span className="tabular-nums">
               = {new Intl.NumberFormat("en-US", {
                 maximumSignificantDigits: 3,
@@ -162,12 +165,12 @@ export function SypRateDropdown() {
             </span>
           </div>
           <div className="flex items-center justify-between rounded-md px-2 py-1 text-muted-foreground">
-            <span>1,000 SYP</span>
+            <span>1,000 {t("syp.lira")}</span>
             <span className="tabular-nums">= {usdFormatter(2).format(1000 / syp)}</span>
           </div>
           <div className="flex items-center justify-between rounded-md px-2 py-1 text-muted-foreground">
             <span>$100</span>
-            <span className="tabular-nums">= {sypFormatter.format(100 * syp)} SYP</span>
+            <span className="tabular-nums">= {sypFormatter.format(100 * syp)} {t("syp.lira")}</span>
           </div>
         </div>
 
